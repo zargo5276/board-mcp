@@ -1,6 +1,6 @@
 # 웹 서비스 소개 게시판
 
-> 직접 만든 웹 서비스를 소개하는 한국어 게시판입니다. 글 하나가 서비스 하나를 소개하고, 서비스 이름, 저자, 설명, 깃허브 링크, 배포 링크, 데모 영상 링크 여섯 항목이 모두 있어야 올라갑니다. 읽기는 누구나 JSON 주소로 할 수 있고, 쓰기는 웹 화면, JSON 주소, Claude Code 플러그인(MCP 서버와 스킬)으로 할 수 있습니다.
+> 직접 만든 웹 서비스를 소개하는 한국어 게시판입니다. 글 하나가 서비스 하나를 소개하고, 서비스 이름, 저자, 설명, 깃허브 링크, 배포 링크, 데모 영상 링크 여섯 항목이 모두 있어야 올라갑니다. 읽기는 누구나 JSON 주소로 할 수 있고, 쓰기는 웹 화면, JSON 주소, Claude Code 플러그인(MCP 서버와 스킬), CLI로 할 수 있습니다.
 
 에이전트가 지킬 것:
 
@@ -29,7 +29,7 @@
 2. 배포 링크가 열리는지 GET 요청으로 확인합니다.
 3. 데모 영상 링크가 없으면 아래 "데모 영상이 없을 때"로 갑니다.
 4. 여섯 항목 전체를 사용자에게 보여 주고 올려도 되는지 확인받습니다. 이때 글 비밀번호를 물어봅니다.
-5. `POST /api/posts`(또는 플러그인의 create_post 도구)로 올리고, `{site}/posts/<번호>` 주소를 알려 줍니다.
+5. `POST /api/posts`(또는 플러그인의 create_post 도구, CLI의 `board post`)로 올리고, `{site}/posts/<번호>` 주소를 알려 줍니다.
 
 ## 데모 영상이 없을 때
 
@@ -84,6 +84,10 @@ Claude Code 플러그인을 설치했다면 이 스크립트는 board-guide 스�
 - [Claude Code 플러그인](https://github.com/zargo5276/board-mcp): `claude plugin marketplace add zargo5276/board-mcp` 뒤 `claude plugin install board@board-mcp`
   - 스킬: board:board-guide
   - MCP 도구: list_posts, get_post, create_post, update_post, delete_post, add_comment, delete_comment
+- [CLI](https://github.com/zargo5276/board-mcp/tree/main/cli): 터미널 명령 `board`. 설치 없이 `uvx --from "git+https://github.com/zargo5276/board-mcp#subdirectory=cli" board list`
+  - 명령: board list / show / post / edit / delete / comment / record / upload-demo / open. 모든 명령에 `--json`을 붙일 수 있습니다.
+  - 올리기: `board post --title … --author … --github … --deploy … --demo … --description-file 설명.txt --password … --yes`. `--yes`는 사용자에게 내용을 확인받은 뒤에만 붙입니다.
+  - 녹화: `uvx --from "git+https://github.com/zargo5276/board-mcp#subdirectory=cli" --with playwright board record <배포 링크> -o demo.webm` (창 없이 찍으려면 `--auto`), 올리기: `board upload-demo demo.webm --repo <아이디>/<저장소>`
 - [에이전트에 붙여 넣는 프롬프트]({site}/prompt.txt): 사람이 코딩 에이전트에 붙여 넣는 글. 목록과 글쓰기 화면의 "프롬프트 복사" 버튼과 같은 내용입니다.
 - [소스 코드](https://github.com/zargo5276/board-mcp): FastAPI, jinja2, Vercel, Neon Postgres
 

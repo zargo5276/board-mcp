@@ -1,0 +1,22 @@
+$ claude plugin validate .
+✔ Validation passed
+
+$ claude plugin validate plugins/board
+✔ Validation passed
+
+$ claude plugin marketplace list
+
+  ❯ board-mcp
+    Source: GitHub (zargo5276/board-mcp)
+
+From claude.ai:
+
+
+$ claude plugin list
+  ❯ board@board-mcp
+    Version: 0.2.0
+    Scope: project
+    Status: ✔ enabled
+
+$ claude mcp list
+plugin:board:board: uv run --directory (설치된 플러그인 폴더)/board-mcp/board/0.2.0/board_mcp board-mcp - ✔ Connected

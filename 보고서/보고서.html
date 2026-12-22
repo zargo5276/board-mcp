@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>웹 서비스 소개 게시판 (MCP 방식) 작업 보고서</title>
+<style>
+  @font-face { font-family: Pretendard; font-weight: 400; font-display: swap; src: url(fonts/Pretendard-Regular.woff2) format("woff2"); }
+  @font-face { font-family: Pretendard; font-weight: 600; font-display: swap; src: url(fonts/Pretendard-SemiBold.woff2) format("woff2"); }
+  @font-face { font-family: Pretendard; font-weight: 700; font-display: swap; src: url(fonts/Pretendard-Bold.woff2) format("woff2"); }
+  @font-face { font-family: TermMono; src: local("Consolas"); unicode-range: U+0000-00FF, U+2000-206F; }
+  :root { --ink: #1B2233; --muted: #5F646E; --line: #D5D8DE; --layer: #F3F4F7; --soft: #F0F1F4; --term: #161C2C;
+          --web: #34479E; --plugin: #12766B; --fail: #C8323A; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font-family: Pretendard, "Malgun Gothic", sans-serif; font-size: 18px; line-height: 1.65;
+         word-break: keep-all; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
+  main { max-width: 860px; margin: 0 auto; padding: 56px 24px 96px; }
+  h1 { font-size: 40px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; margin: 0 0 12px; text-wrap: balance; }
+  .meta { color: var(--muted); font-size: 16px; margin-bottom: 40px; }
+  h2 { font-size: 27px; font-weight: 700; line-height: 1.35; margin: 64px 0 20px; padding-top: 20px; border-top: 2px solid var(--ink); text-wrap: balance; }
+  h3 { font-size: 21px; font-weight: 700; line-height: 1.4; margin: 36px 0 10px; }
+  p { margin: 0 0 1em; }
+  ul, ol { margin: 0 0 1em; padding-left: 1.3em; }
+  li { margin: .5em 0; }
+  a { color: var(--web); }
+  code { font-family: TermMono, Pretendard, monospace; font-size: .92em; background: var(--soft); padding: 1px 6px; border-radius: 2px; overflow-wrap: anywhere; }
+  .summary { background: var(--layer); border-radius: 6px; padding: 24px 28px; }
+  .summary b { display: block; font-size: 20px; margin-bottom: 8px; }
+  .summary ol { margin: 0; }
+  .summary a { color: var(--ink); }
+  .wrap { overflow-x: auto; margin: 0 0 1.2em; }
+  table { border-collapse: collapse; width: 100%; font-size: 17px; }
+  th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 2px solid var(--ink); padding: 8px 20px 8px 0; white-space: nowrap; }
+  td { border-bottom: 1px solid var(--line); padding: 12px 20px 12px 0; vertical-align: top; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  .screen { background: var(--term); color: #C9D1E3; border-radius: 4px; padding: 14px 18px; font-family: TermMono, Pretendard, monospace; font-size: 16px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 1em; }
+  .note { color: var(--muted); font-size: 16px; }
+  figure { margin: 0 0 1.4em; }
+  figure img, figure svg { display: block; width: 100%; height: auto; border: 1.5px solid var(--line); border-radius: 6px; }
+  figure svg { border: 0; }
+  figcaption { margin-top: 8px; color: var(--muted); font-size: 16px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .quote { margin: 0 0 1em; padding: 12px 18px; background: var(--layer); border-radius: 4px; font-size: 17px; white-space: pre-line; }
+  .quote span { display: block; margin-bottom: 4px; color: var(--muted); font-size: 15px; font-weight: 600; white-space: normal; }
+  footer { margin-top: 72px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+  svg text { font-family: Pretendard, "Malgun Gothic", sans-serif; }
+  @media (max-width: 560px) { body { font-size: 17px; } h1 { font-size: 30px; } h2 { font-size: 23px; } main { padding: 32px 18px 72px; } td:first-child { white-space: normal; } .pair { grid-template-columns: 1fr; } }
+  @media print { h2 { break-after: avoid; } figure, table { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>웹 서비스 소개 게시판을 만들고, Claude Code가 쓸 수 있게 플러그인으로 배포했다</h1>
+<div class="meta">작업 보고서. 2026-12-22 하루 동안 한 일이다. 저장소 <a href="https://github.com/zargo5276/board-mcp">github.com/zargo5276/board-mcp</a> (공개). 화면 속 글과 링크는 예시 값이다.</div>
+
+<div class="summary">
+  <b>요약</b>
+  <ol>
+    <li><a href="#s1">게시판 하나에 사람과 AI가 각자의 문으로 들어간다</a></li>
+    <li><a href="#s2">강사님의 메모를 따라 네 번에 걸쳐 바뀌었다</a></li>
+    <li><a href="#s3">쓰인 기술은 웹사이트 쪽 넷, AI 쪽 넷이다</a></li>
+    <li><a href="#s4">소개 글은 여섯 항목이 모두 있어야 올라간다</a></li>
+    <li><a href="#s5">Claude Code에 말하면 다섯 걸음을 거쳐 글이 올라간다</a></li>
+    <li><a href="#s6">브라우저와 Claude Code로 실제로 써 보았고 화면 15장을 남겼다</a></li>
+    <li><a href="#s7">다른 사람은 명령 두 줄로 설치한다</a></li>
+    <li><a href="#s8">게시판이 이 PC에서만 열리는 것이 가장 큰 한계다</a></li>
+  </ol>
+</div>
+
+<h2 id="s1">1. 게시판 하나에 사람과 AI가 각자의 문으로 들어간다</h2>
+<p>만든 것은 웹 서비스를 소개하는 게시판이다. 글 하나가 서비스 하나를 소개한다. 사람은 브라우저로 글을 쓰고 읽는다. AI(Claude Code)는 브라우저를 쓰지 않고, 게시판에 딸린 작은 프로그램(MCP 서버)을 통해 같은 글을 쓰고 읽는다. 두 길은 같은 게시판, 같은 저장 파일로 모인다.</p>
+
+<figure>
+<svg viewBox="0 0 820 350" role="img" aria-label="브라우저와 Claude Code가 게시판 웹사이트에 닿는 길">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1B2233"/></marker>
+  </defs>
+  <!-- 사람 -->
+  <rect x="20" y="30" width="170" height="64" rx="6" fill="#fff" stroke="#1B2233" stroke-width="2"/>
+  <text x="105" y="58" text-anchor="middle" font-size="19" font-weight="700" fill="#1B2233">사람</text>
+  <text x="105" y="80" text-anchor="middle" font-size="15" fill="#5F646E">브라우저</text>
+  <!-- Claude Code -->
+  <rect x="20" y="226" width="170" height="70" rx="6" fill="#fff" stroke="#1B2233" stroke-width="2"/>
+  <text x="105" y="256" text-anchor="middle" font-size="19" font-weight="700" fill="#1B2233">Claude Code</text>
+  <text x="105" y="279" text-anchor="middle" font-size="15" fill="#5F646E">AI</text>
+  <!-- 플러그인 -->
+  <rect x="250" y="140" width="250" height="190" rx="12" fill="#F3F4F7"/>
+  <text x="270" y="170" font-size="17" font-weight="700" fill="#1B2233">board 플러그인</text>
+  <rect x="270" y="186" width="210" height="52" rx="6" fill="#fff" stroke="#12766B" stroke-width="2"/>
+  <text x="375" y="208" text-anchor="middle" font-size="16" font-weight="600" fill="#1B2233">스킬 board-guide</text>
+  <text x="375" y="228" text-anchor="middle" font-size="14" fill="#5F646E">게시판 사용법</text>
+  <rect x="270" y="254" width="210" height="58" rx="6" fill="#12766B"/>
+  <text x="375" y="279" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">MCP 서버 board_mcp</text>
+  <text x="375" y="300" text-anchor="middle" font-size="14" fill="#fff">기능 7개</text>
+  <!-- 웹사이트 -->
+  <rect x="570" y="90" width="220" height="80" rx="6" fill="#34479E"/>
+  <text x="680" y="124" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">게시판 웹사이트 web</text>
+  <text x="680" y="148" text-anchor="middle" font-size="15" fill="#fff">127.0.0.1:8000</text>
+  <!-- 저장 파일 -->
+  <rect x="620" y="250" width="150" height="56" rx="6" fill="#fff" stroke="#1B2233" stroke-width="2"/>
+  <text x="695" y="275" text-anchor="middle" font-size="17" font-weight="600" fill="#1B2233">board.db</text>
+  <text x="695" y="295" text-anchor="middle" font-size="14" fill="#5F646E">저장 파일</text>
+  <!-- 길 -->
+  <path d="M190 62H680V88" fill="none" stroke="#1B2233" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="400" y="52" text-anchor="middle" font-size="15" fill="#1B2233">화면을 요청한다</text>
+  <path d="M270 212H105V224" fill="none" stroke="#1B2233" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="112" y="204" font-size="15" fill="#1B2233">사용법을 읽는다</text>
+  <path d="M190 283H268" fill="none" stroke="#1B2233" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="229" y="320" text-anchor="middle" font-size="14" fill="#1B2233">기능을</text>
+  <text x="229" y="338" text-anchor="middle" font-size="14" fill="#1B2233">호출한다</text>
+  <path d="M480 283H540V130H568" fill="none" stroke="#1B2233" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="550" y="205" font-size="15" fill="#1B2233">/api 주소로</text>
+  <text x="550" y="225" font-size="15" fill="#1B2233">요청한다</text>
+  <path d="M695 170V248" fill="none" stroke="#1B2233" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="705" y="215" font-size="15" fill="#1B2233">글을 저장한다</text>
+</svg>
+<figcaption>직접 그린 구조도. 남색은 게시판 웹사이트, 청록은 플러그인에 든 프로그램이다.</figcaption>
+</figure>
+
+<div class="wrap"><table>
+  <tr><th>부품</th><th>폴더</th><th>하는 일</th><th>누가 켜나</th></tr>
+  <tr><td>게시판 웹사이트</td><td><code>web/</code></td><td>브라우저에 화면을 보내고, 글과 댓글을 <code>board.db</code> 파일에 저장한다. 글이 여섯 항목을 갖췄는지 검사한다.</td><td>사람이 터미널에서 켠다</td></tr>
+  <tr><td>MCP 서버</td><td><code>plugins/board/board_mcp/</code></td><td>Claude Code가 기능을 호출하면 게시판 웹사이트에 요청을 보내고 답을 돌려준다.</td><td>Claude Code가 시작할 때 자동으로 켠다</td></tr>
+  <tr><td>스킬</td><td><code>plugins/board/skills/board-guide/</code></td><td>Claude가 읽는 사용 설명서다. 필수 항목, 글 올리는 차례, 연결이 안 될 때 할 일이 적혀 있다.</td><td>게시판 이야기가 나오면 Claude가 읽는다</td></tr>
+  <tr><td>플러그인</td><td><code>plugins/board/</code></td><td>MCP 서버와 스킬을 한 묶음으로 만든 것이다. 한 번 설치하면 둘이 같이 들어온다.</td><td>사용자가 한 번 설치한다</td></tr>
+  <tr><td>마켓플레이스</td><td><code>.claude-plugin/marketplace.json</code></td><td>이 저장소에 어떤 플러그인이 어디에 있는지 적은 목록 파일이다. Claude Code가 이 파일을 보고 플러그인을 내려받는다.</td><td>깃허브에 올라가 있다</td></tr>
+</table></div>
+
+<p>MCP 서버는 저장 파일을 직접 열지 않고 게시판 웹사이트에 요청을 보낸다. 글을 검사하고 저장하는 규칙을 웹사이트 한 곳에만 두려는 선택이다. 그 대가로 웹사이트가 꺼져 있으면 MCP 서버도 일을 하지 못한다.</p>
+
+<h2 id="s2">2. 강사님의 메모를 따라 네 번에 걸쳐 바뀌었다</h2>
+<div class="quote"><span>수업에서 받아 적은 메모 (마지막 판)</span>일반적인 게시판 서비스를 만든다
+1. mcp 버전으로 만들기 uv
+- 플랫폼 기능 추가 및
+- skill로 플랫폼 사용방법 추가
+(이렇게 하면 스킬을 항상 직접 추가해야한다)
+-> 플러그인 스킬 + mcp
+(플러그인으로 위의 문제를 해결)</div>
+
+<div class="wrap"><table>
+  <tr><th>차례</th><th>한 일</th><th>이때 풀린 문제</th></tr>
+  <tr><td>첫째</td><td>게시판 웹사이트와 MCP 서버를 만들었다. 글 목록, 읽기, 쓰기, 수정, 삭제, 댓글이 되고, Claude Code에 말로 시킨 글이 브라우저에 보였다.</td><td>AI가 게시판에 글을 쓸 길이 없었다</td></tr>
+  <tr><td>둘째</td><td>깃허브에 공개 저장소 <code>board-mcp</code>로 올렸다. 개인 메일이 기록에 남지 않게 사본 폴더에서 깃허브 대체 주소로 올렸다.</td><td>코드가 이 PC에만 있었다</td></tr>
+  <tr><td>셋째</td><td>게시판을 웹 서비스를 소개하는 곳으로 바꿨다. 깃허브 링크, 데모 영상, 저자, 배포 링크, 설명을 필수로 했다. Claude에게 사용법을 알려 주는 스킬을 만들었다.</td><td>아무 글이나 올라갔고, Claude가 빠진 항목을 지어낼 수 있었다</td></tr>
+  <tr><td>넷째</td><td>MCP 서버와 스킬을 플러그인 하나로 묶고, 저장소를 마켓플레이스로 만들어 다시 올렸다.</td><td>스킬과 MCP 서버를 사람마다 따로 넣어야 했다</td></tr>
+</table></div>
+
+<div class="pair">
+  <figure><img src="img/v1_list.png" alt="처음 만든 게시판의 목록 화면"><figcaption>첫째 판의 목록. 번호, 제목, 작성자, 작성일뿐이다.</figcaption></figure>
+  <figure><img src="img/v2_list.png" alt="웹 서비스 소개 게시판으로 바꾼 뒤의 목록 화면"><figcaption>셋째 판의 목록. 서비스마다 설명과 링크 세 개가 보인다.</figcaption></figure>
+</div>
+
+<p>깃허브에는 기록이 두 번 올라가 있다. 첫 기록 <code>ba83532</code>가 첫째 판이고, 둘째 기록 <code>3e9fe31</code>에 셋째와 넷째의 변화가 함께 들어 있다.</p>
+
+<h2 id="s3">3. 쓰인 기술은 웹사이트 쪽 넷, AI 쪽 넷이다</h2>
+<h3>웹사이트를 만드는 데 쓴 것</h3>
+<div class="wrap"><table>
+  <tr><th>이름</th><th>무엇인가</th><th>여기서 하는 일</th></tr>
+  <tr><td>uv 0.13.15</td><td>파이썬 프로젝트의 준비물을 설치하고 프로그램을 실행해 주는 도구다.</td><td>파이썬 3.13과 필요한 부품을 받아 오고, <code>uv run web</code> 한 줄로 웹사이트를 켠다. 이 PC의 기본 파이썬은 3.9라서 직접은 돌릴 수 없었다.</td></tr>
+  <tr><td>FastAPI 0.168.4</td><td>파이썬으로 웹사이트와 프로그램용 주소를 만드는 틀이다.</td><td>주소마다 할 일을 정한다. <code>/</code>는 목록 화면, <code>/api/posts</code>는 프로그램이 글을 읽고 쓰는 주소다.</td></tr>
+  <tr><td>SQLite</td><td>표 형태의 자료를 파일 하나에 담는 저장 방식이다. 파이썬에 들어 있어 따로 설치하지 않는다.</td><td>글 표와 댓글 표를 <code>web/board.db</code>에 저장한다. 글을 지우면 그 글의 댓글도 함께 지운다.</td></tr>
+  <tr><td>jinja2 3.1.6</td><td>빈칸이 있는 화면 틀에 자료를 채워 화면을 만드는 도구다.</td><td>목록, 글, 글쓰기 화면 틀 세 개에 글 내용을 채운다. 글에 든 꺾쇠 기호를 글자로 바꿔 화면이 깨지지 않게 한다.</td></tr>
+</table></div>
+
+<h3>AI가 게시판을 쓰게 하는 데 쓴 것</h3>
+<div class="wrap"><table>
+  <tr><th>이름</th><th>무엇인가</th><th>여기서 하는 일</th></tr>
+  <tr><td>MCP</td><td>AI가 바깥 프로그램의 기능을 호출하는 방법을 정한 약속이다. Model Context Protocol의 줄임말이다.</td><td>"글 올리기", "목록 보기" 같은 기능을 Claude Code가 알아보고 호출할 수 있는 꼴로 내놓는다.</td></tr>
+  <tr><td>MCP 파이썬 SDK 2.4.0</td><td>MCP 서버를 파이썬으로 쉽게 만들게 해 주는 공식 부품이다.</td><td>파이썬 함수 일곱 개 위에 표시 한 줄씩을 붙여 기능으로 등록했다. 2판에서는 만드는 이름이 <code>MCPServer</code>다.</td></tr>
+  <tr><td>스킬</td><td>Claude가 필요할 때 읽는 설명서 파일이다. <code>SKILL.md</code> 하나로 이루어진다.</td><td>게시판의 규칙을 알려 준다. 빠진 항목을 지어내지 말고 물으라는 것이 핵심이다.</td></tr>
+  <tr><td>플러그인과 마켓플레이스</td><td>플러그인은 스킬, MCP 서버 같은 것을 한 묶음으로 설치하게 하는 꾸러미다. 마켓플레이스는 플러그인이 어디 있는지 적은 목록이다.</td><td>명령 두 줄로 스킬과 MCP 서버가 함께 설치된다. 설치된 폴더의 위치는 Claude Code가 <code>${CLAUDE_PLUGIN_ROOT}</code> 자리에 채워 준다.</td></tr>
+</table></div>
+<p class="note">그 밖에 MCP 서버가 웹사이트에 요청을 보낼 때 httpx 0.29.0을, 웹사이트를 실제로 띄우는 데 uvicorn 0.58.0을 쓴다. 글꼴은 Pretendard(SIL OFL 1.1)다. 버전은 설치할 때 화면에 나온 값이다.</p>
+
+<h2 id="s4">4. 소개 글은 여섯 항목이 모두 있어야 올라간다</h2>
+<div class="wrap"><table>
+  <tr><th>항목</th><th>조건</th></tr>
+  <tr><td>서비스 이름</td><td>200자 이하</td></tr>
+  <tr><td>저자</td><td>50자 이하</td></tr>
+  <tr><td>설명</td><td>10,000자 이하</td></tr>
+  <tr><td>깃허브 링크</td><td><code>https://github.com/아이디/저장소</code> 꼴</td></tr>
+  <tr><td>데모 영상 링크</td><td><code>http://</code>나 <code>https://</code>로 시작하는 주소. 유튜브 주소면 글 화면에서 바로 재생된다</td></tr>
+  <tr><td>배포 링크</td><td><code>http://</code>나 <code>https://</code>로 시작하는 주소</td></tr>
+</table></div>
+<p>검사는 <code>web/src/web/rules.py</code> 한 곳에서 한다. 브라우저로 올리든 Claude Code로 올리든 같은 검사를 거치고, 걸리면 "배포 링크: 꼭 적어야 합니다"처럼 어느 항목이 왜 걸렸는지 알려 준다. 과제에서 정한 다섯 항목에 서비스 이름을 더한 것은 글을 서로 구분하려면 이름이 있어야 해서다.</p>
+
+<div class="pair">
+  <figure><img src="img/v2_form.png" alt="서비스 소개하기 화면"><figcaption>글쓰기 화면. 여섯 칸이 모두 필수다.</figcaption></figure>
+  <figure><img src="img/v2_detail.png" alt="소개 글 화면"><figcaption>글 화면. 링크 세 개와 영상 칸이 위에 온다. 예시 글이라 영상 주소가 가짜여서 재생되지 않는다.</figcaption></figure>
+</div>
+
+<h3>웹사이트에서 사람이 할 수 있는 일</h3>
+<ul>
+  <li>소개된 서비스 목록을 최신 글부터 본다. 열 개가 넘으면 쪽이 나뉜다.</li>
+  <li>서비스를 소개하는 글을 올리고, 고치고, 지운다.</li>
+  <li>글에 댓글을 달고 지운다.</li>
+  <li>로그인은 없다. 누구나 쓰고 고치고 지울 수 있다.</li>
+</ul>
+
+<h3>MCP 서버가 Claude Code에 내놓는 기능 일곱 개</h3>
+<div class="wrap"><table>
+  <tr><th>기능</th><th>하는 일</th></tr>
+  <tr><td><code>list_posts</code></td><td>소개된 서비스 목록을 가져온다. 설명은 앞 120자만 온다.</td></tr>
+  <tr><td><code>get_post</code></td><td>글 하나의 모든 항목과 댓글을 가져온다.</td></tr>
+  <tr><td><code>create_post</code></td><td>소개 글을 올린다. 여섯 항목이 모두 있어야 한다.</td></tr>
+  <tr><td><code>update_post</code></td><td>소개 글을 고친다. 바꿀 항목만 넣으면 나머지는 그대로 둔다.</td></tr>
+  <tr><td><code>delete_post</code></td><td>소개 글을 지운다. 댓글도 함께 지워진다.</td></tr>
+  <tr><td><code>add_comment</code></td><td>댓글을 단다. 이름을 말하지 않으면 작성자가 Claude로 들어간다.</td></tr>
+  <tr><td><code>delete_comment</code></td><td>댓글 하나를 지운다.</td></tr>
+</table></div>
+<p class="note">플러그인으로 설치하면 Claude Code 안에서 기능의 이름이 <code>mcp__plugin_board_board__list_posts</code>처럼 길어진다. 어느 플러그인의 어느 서버에서 온 기능인지 이름에 붙기 때문이다.</p>
+
+<h2 id="s5">5. Claude Code에 말하면 다섯 걸음을 거쳐 글이 올라간다</h2>
+<ol>
+  <li>사용자가 Claude Code에 "게시판에 내 서비스 올려 줘"라고 말한다.</li>
+  <li>Claude가 스킬 <code>board-guide</code>를 읽고 여섯 항목 가운데 빠진 것을 찾는다. 빠진 것이 있으면 지어내지 않고 사용자에게 한 번에 모아 묻는다.</li>
+  <li>여섯 항목이 모이면 Claude가 MCP 서버의 <code>create_post</code>를 호출한다.</li>
+  <li>MCP 서버가 게시판 웹사이트의 <code>/api/posts</code> 주소로 요청을 보낸다. 웹사이트가 항목을 검사하고 <code>board.db</code>에 저장한 뒤 글 번호를 돌려준다.</li>
+  <li>Claude가 글 번호와 주소를 알려 준다. 브라우저에서 새로 고치면 그 글이 보인다.</li>
+</ol>
+<p>이 다섯 걸음을 실제로 해 본 화면과 Claude의 답은 6절에 있다.</p>
+
+<h2 id="s6">6. 브라우저와 Claude Code로 실제로 써 보았고 화면 15장을 남겼다</h2>
+<p>시험은 평소 쓰는 게시판을 건드리지 않도록, 빈 저장 파일로 따로 켠 게시판(<code>127.0.0.1:8010</code>)에서 했다. 사람이 하는 일은 Edge 브라우저를 프로그램으로 띄워 실제로 칸을 채우고 버튼을 눌렀다. 브라우저를 조종하는 데는 Playwright라는 도구를 썼고, 시험 순서는 <code>tests/e2e_browser.py</code>에 적혀 있다. 걸음마다 기대한 화면이 아니면 그 자리에서 멈추게 했고, 끝까지 통과했다. Claude Code가 하는 일은 깃허브에서 설치한 플러그인을 켠 Claude Code를 따로 띄워 말로 시켰다.</p>
+<p class="note">아래 그림은 2026-12-22에 그 시험이 찍은 화면 그대로다. 글 속의 서비스, 저자, 링크는 시험용 예시 값이다.</p>
+
+<h3>사람이 브라우저로 글을 올리고 고치는 열 걸음</h3>
+
+<figure><img src="img/t01_빈_목록.png" alt="글이 없는 목록 화면"><figcaption>걸음 1. 처음 연 게시판. 글이 없다는 안내가 보인다.</figcaption></figure>
+<figure><img src="img/t02_글쓰기_빈칸.png" alt="서비스 소개하기 화면"><figcaption>걸음 2. "서비스 소개하기"를 누른 화면. 여섯 칸이 비어 있다.</figcaption></figure>
+<figure><img src="img/t03_브라우저가_막음.png" alt="링크를 비우고 올리기를 누른 화면"><figcaption>걸음 3. 서비스 이름, 저자, 설명만 적고 "올리기"를 눌렀다. 브라우저가 보내지 않고 배포 링크 칸에 "이 입력란을 작성하세요."를 띄웠다. 이 말풍선은 그림에 찍히지 않아 시험이 글자로 읽어 확인했다. 주소는 그대로 글쓰기 화면이다.</figcaption></figure>
+<figure><img src="img/t04_웹사이트가_거절.png" alt="웹사이트가 돌려준 거절 화면"><figcaption>걸음 4. 브라우저의 검사를 일부러 끄고, 깃허브 칸에 깃허브가 아닌 주소를 넣어 보냈다. 웹사이트가 받지 않고 걸린 항목 세 개를 알려 줬다. 적어 둔 내용은 지워지지 않았다.</figcaption></figure>
+<figure><img src="img/t05_여섯_항목_채움.png" alt="여섯 항목을 채운 화면"><figcaption>걸음 5. 여섯 항목을 모두 채웠다.</figcaption></figure>
+<figure><img src="img/t06_올린_글.png" alt="올린 글 화면"><figcaption>걸음 6. "올리기"를 누르자 1번 글이 만들어졌다. 링크 세 개가 위에 모여 있고, 데모 영상이 유튜브 주소라서 그 자리에 영상 칸이 생겼다.</figcaption></figure>
+<figure><img src="img/t07_목록에_한_개.png" alt="글이 하나 있는 목록"><figcaption>걸음 7. 목록에 방금 올린 서비스가 설명 앞부분, 링크 세 개와 함께 보인다.</figcaption></figure>
+<figure><img src="img/t08_수정_화면.png" alt="수정 화면"><figcaption>걸음 8. "수정"을 누른 화면. 지금 값이 칸에 채워져 있고, 배포 링크만 다른 주소로 바꿨다.</figcaption></figure>
+<figure><img src="img/t09_수정한_글.png" alt="수정한 뒤의 글 화면"><figcaption>걸음 9. "저장"을 누른 뒤. 배포 링크가 바뀌었고 등록 시각 옆에 수정 시각이 붙었다.</figcaption></figure>
+<figure><img src="img/t10_댓글_달림.png" alt="댓글이 달린 화면"><figcaption>걸음 10. 댓글을 달았다. 이어서 댓글의 "삭제"를 누르자 "이 댓글을 지울까요?"라고 물었고, 확인하자 댓글 수가 0이 됐다. 없는 글 주소(<code>/posts/999</code>)는 404로 답했다.</figcaption></figure>
+
+<h3>Claude Code에 말로 시킨 세 가지</h3>
+<p>첫째, 항목을 두 개만 주고 올려 달라고 했다. Claude는 올리지 않고 빠진 것을 물었다.</p>
+<div class="screen">&gt; 게시판에 내 서비스 올려 줘. 이름은 날씨알림, 깃허브는 https://github.com/example/weather-note
+
+「날씨알림」 글을 올리려면 아직 네 가지가 더 필요합니다. 게시판은 여섯 항목이 모두 있어야 글을 받고, 제가 임의로 채울 수 없는 값들이라 여쭙니다.
+
+1. 저자는 누구로 적을까요? (줄임)
+2. 설명은 직접 주시거나, 제가 초안을 써 드릴까요? (줄임)
+3. 데모 영상 링크와 배포 링크를 주세요. (줄임) 두 링크 모두 제가 짐작해서 넣지 않겠습니다.</div>
+
+<p>둘째, 여섯 항목을 모두 주고 올려 달라고 했다. 2번 글이 만들어졌다.</p>
+<div class="screen">&gt; 게시판에 내 서비스 올려 줘. 서비스 이름은 '날씨알림 (예시)', 저자는 '김하늘 (예시)', 깃허브 링크는 https://github.com/example/weather-note, 배포 링크는 https://example.com/weather, 데모 영상 링크는 https://example.com/weather-demo.mp4, 설명은 '아침마다 오늘 날씨와 우산이 필요한지를 알려 주는 웹 서비스입니다. 시험을 위해 올린 예시 글입니다.' 그대로 올리고, 글 번호와 어떤 도구를 불렀는지 알려 줘.
+
+게시판에 '날씨알림 (예시)' 글을 올렸습니다. 글 번호는 2번입니다.
+(항목 여섯 줄 줄임)
+사용한 도구는 mcp__plugin_board_board__create_post 하나입니다.</div>
+
+<p>셋째, 그 글에 댓글을 달아 달라고 했다. 이름을 정해 주지 않았더니 작성자가 Claude로 들어갔다.</p>
+<div class="screen">&gt; 게시판 2번 글을 읽고, '배포 링크에서 바로 써 볼 수 있어 좋네요.'라는 댓글을 달아 줘. 작성자 이름은 따로 정하지 않을게. 단 뒤에 댓글 번호와 작성자가 무엇으로 들어갔는지 알려 줘.
+
+2번 글 "날씨알림 (예시)"에 댓글을 달았습니다.
+- 댓글 내용: 배포 링크에서 바로 써 볼 수 있어 좋네요.
+- 댓글 번호: 2
+- 작성자: Claude</div>
+<p class="note">Claude의 답은 실제 출력에서 옮겼고, 길어서 줄인 곳은 "(줄임)"으로 표시했다. 답 끝에 붙은, 이 일과 관계없는 한 문단은 뺐다. 나머지 출력은 <code>보고서/시험/</code> 폴더에 있다. 그 파일들에서도 같은 문단과 PC의 폴더 경로는 뺐다.</p>
+
+<p>브라우저로 돌아가 보면 Claude Code가 올린 글과 댓글이 그대로 보인다.</p>
+<figure><img src="img/t11_Claude가_올린_뒤_목록.png" alt="Claude Code가 글을 올린 뒤의 목록"><figcaption>걸음 11. Claude Code가 올린 "날씨알림 (예시)"가 목록 맨 위에 생겼다. 아래는 사람이 올린 1번 글이다.</figcaption></figure>
+<figure><img src="img/t12_Claude가_올린_글과_댓글.png" alt="Claude Code가 올린 글과 댓글"><figcaption>걸음 12. 2번 글 화면. 여섯 항목이 말한 그대로 들어갔고, 작성자가 Claude인 댓글이 달려 있다. 데모 영상이 유튜브 주소가 아니라서 영상 칸은 생기지 않았다.</figcaption></figure>
+
+<h3>휴대폰 폭과 글 지우기</h3>
+<div class="pair">
+  <figure><img src="img/t13_휴대폰_폭_목록.png" alt="휴대폰 폭의 목록"><figcaption>걸음 13. 폭 390의 목록.</figcaption></figure>
+  <figure><img src="img/t14_휴대폰_폭_글.png" alt="휴대폰 폭의 글 화면"><figcaption>걸음 14. 폭 390의 글 화면. 링크가 칸 밖으로 넘치지 않고 줄이 바뀐다.</figcaption></figure>
+</div>
+<figure><img src="img/t15_글을_지운_뒤_목록.png" alt="글을 지운 뒤의 목록"><figcaption>걸음 15. 1번 글의 "삭제"를 누르자 "이 소개 글을 지울까요? 댓글도 함께 지워집니다."라고 물었고, 확인하자 목록에 2번 글만 남았다.</figcaption></figure>
+
+<h3>플러그인과 MCP 서버의 상태</h3>
+<div class="screen">$ claude plugin validate .
+✔ Validation passed
+
+$ claude plugin validate plugins/board
+✔ Validation passed
+
+$ claude plugin marketplace list
+  ❯ board-mcp
+    Source: GitHub (zargo5276/board-mcp)
+
+$ claude plugin list
+  ❯ board@board-mcp
+    Version: 0.2.0
+    Scope: project
+    Status: ✔ enabled
+
+$ claude mcp list
+plugin:board:board: uv run --directory (설치된 플러그인 폴더)/board_mcp board-mcp - ✔ Connected</div>
+<p class="note">마지막 줄의 폴더 경로는 길어서 "(설치된 플러그인 폴더)"로 줄였다.</p>
+
+<p>MCP 서버만 따로 켜서 기능을 차례로 호출하는 시험(<code>smoke_test.py</code>)도 같은 게시판에 돌렸다. 일부러 틀리게 보낸 것은 거절되는 쪽이 맞는 결과다.</p>
+<div class="screen">도구 목록: list_posts, get_post, create_post, update_post, delete_post, add_comment, delete_comment
+[예상대로] create_post -&gt; 성공
+[예상대로] get_post -&gt; 성공
+[예상대로] 올린 여섯 항목이 그대로 읽힌다
+[예상대로] update_post(배포 링크만) -&gt; 성공
+[예상대로] 배포 링크만 바뀌고 나머지는 그대로다
+[예상대로] add_comment -&gt; 성공
+[예상대로] add_comment(빈 작성자) -&gt; 성공
+[예상대로] 빈 작성자는 기본 이름으로 바뀐다
+[예상대로] list_posts -&gt; 성공
+[예상대로] delete_comment -&gt; 성공
+[예상대로] create_post(title 비움) -&gt; 거절: 서비스 이름: 꼭 적어야 합니다.
+[예상대로] create_post(author 비움) -&gt; 거절: 저자: 꼭 적어야 합니다.
+[예상대로] create_post(description 비움) -&gt; 거절: 설명: 꼭 적어야 합니다.
+[예상대로] create_post(github_url 비움) -&gt; 거절: 깃허브 링크: 꼭 적어야 합니다.
+[예상대로] create_post(demo_url 비움) -&gt; 거절: 데모 영상 링크: 꼭 적어야 합니다.
+[예상대로] create_post(deploy_url 비움) -&gt; 거절: 배포 링크: 꼭 적어야 합니다.
+[예상대로] create_post(깃허브가 아닌 주소) -&gt; 거절: 깃허브 링크: https://github.com/아이디/저장소 꼴로 적어 주세요.
+[예상대로] create_post(주소가 아닌 글자) -&gt; 거절: 데모 영상 링크: http:// 또는 https://로 시작하는 주소를 적어 주세요.
+[예상대로] update_post(배포 링크를 비움) -&gt; 거절: 배포 링크: 꼭 적어야 합니다.
+[예상대로] delete_post -&gt; 성공
+[예상대로] get_post(지운 글) -&gt; 거절: 3번 글이 없습니다.
+결과: 모두 예상대로</div>
+<p class="note">줄마다 뒤에 붙는 긴 응답 내용은 잘랐다. 전체는 <code>보고서/시험/07_MCP_시험.txt</code>에 있다.</p>
+
+<h3>시험 결과</h3>
+<div class="wrap"><table>
+  <tr><th>시험한 것</th><th>방법</th><th>결과</th></tr>
+  <tr><td>사람이 쓰는 화면</td><td>Edge를 띄워 글쓰기, 거절, 올리기, 수정, 댓글 달기와 지우기, 글 지우기를 실제로 누름</td><td>15걸음 모두 통과</td></tr>
+  <tr><td>필수 항목 검사</td><td>브라우저에서 링크를 비우고 올리기, 브라우저 검사를 끄고 올리기, MCP로 항목을 하나씩 비워 올리기</td><td>모두 거절</td></tr>
+  <tr><td>Claude Code로 글 올리기</td><td>별도의 Claude Code에 여섯 항목을 주고 말로 시킴</td><td>2번 글이 만들어져 브라우저에 보임</td></tr>
+  <tr><td>스킬</td><td>항목 두 개만 주고 올려 달라고 함</td><td>빠진 네 항목을 되묻고 올리지 않음</td></tr>
+  <tr><td>Claude Code로 댓글 달기</td><td>이름 없이 댓글을 달아 달라고 함</td><td>작성자 Claude로 달려 브라우저에 보임</td></tr>
+  <tr><td>MCP 서버의 기능 일곱 개</td><td><code>smoke_test.py</code></td><td>확인 21개 모두 예상대로</td></tr>
+  <tr><td>플러그인 설치 상태</td><td><code>claude plugin validate</code>, <code>claude plugin list</code>, <code>claude mcp list</code></td><td>검사 통과, 켜짐, 연결됨</td></tr>
+  <tr><td>깃허브에 올리기 전 검사</td><td>사본 27개 파일에서 개인 메일, 이름, PC 경로, 비밀 값 찾기</td><td>걸린 것 없음</td></tr>
+</table></div>
+<p>앞서 만들면서 고친 것이 하나 있다. 첫째 판에서 Claude가 작성자를 빈 값으로 보내 한 번 거절당했다. 기능 설명의 "비워 둔다"는 말을 "넣지 않는다"로 바꾸고, 빈 값이 오면 기본 이름을 쓰게 했다. 위 셋째 시험이 그 결과다.</p>
+<p class="note">확인하지 못한 것: 브라우저는 Edge 하나로만 시험했다. 다른 PC에 설치해 보지 않았고, 맥과 리눅스에서는 돌려 보지 않았다. 유튜브 영상은 칸이 그려지는 것까지만 보았고 재생 버튼은 누르지 않았다. Claude Code 시험은 가장 가벼운 모델(Haiku)로 했다.</p>
+
+<h2 id="s7">7. 다른 사람은 명령 두 줄로 설치한다</h2>
+<p>준비물은 Claude Code와 uv다. Claude Code 안에서 아래 두 줄을 입력한다.</p>
+<div class="screen">/plugin marketplace add zargo5276/board-mcp
+/plugin install board@board-mcp</div>
+<p>게시판 웹사이트는 플러그인에 들어 있지 않아서 따로 켠다.</p>
+<div class="screen">git clone https://github.com/zargo5276/board-mcp
+cd board-mcp/web
+uv run web</div>
+<p>브라우저에서 <code>http://127.0.0.1:8000</code>을 열고, Claude Code를 다시 시작한 뒤 <code>/mcp</code>에서 <code>board</code>가 연결됐는지 본다.</p>
+
+<h2 id="s8">8. 게시판이 이 PC에서만 열리는 것이 가장 큰 한계다</h2>
+<ul>
+  <li><b>게시판이 인터넷에 올라가 있지 않다.</b> 플러그인을 설치한 사람은 자기 PC에서 게시판을 따로 켜야 하고, 그 게시판의 글은 그 사람만 본다. 여러 사람이 같은 게시판에 서비스를 소개하려면 게시판을 인터넷에 올리고 플러그인이 그 주소를 보게 해야 한다. 주소는 환경 변수 <code>BOARD_URL</code>로 바꿀 수 있게 해 두었다.</li>
+  <li><b>로그인이 없다.</b> 누구나 남의 글을 고치고 지울 수 있다. 인터넷에 올리기 전에 풀어야 한다.</li>
+  <li><b>플러그인을 고쳐 다시 배포할 때는 버전 숫자를 올려야 한다.</b> 지금은 <code>0.2.0</code>이다. 숫자가 그대로면 이미 설치한 사람은 새 내용을 받지 못한다고 공식 문서에 적혀 있다(문서를 읽은 하위 에이전트의 보고이고 직접 대조하지는 않았다).</li>
+  <li><b>다섯 방식 가운데 첫 번째만 만들었다.</b> 메모에 있던 CLI 방식과 llms.txt 방식은 만들지 않았다. 나머지 두 방식은 무엇인지 확인되지 않았다.</li>
+  <li><b>강사님의 MCP 서버가 게시판에 닿는 길은 확인하지 못했다.</b> 여기서는 웹사이트에 요청을 보내는 길을 골랐다.</li>
+</ul>
+
+<footer>
+  자료: 이 PC에서 2026-12-22에 직접 실행한 명령의 출력과, 시험 프로그램(tests/e2e_browser.py)이 Edge로 찍은 화면. 구조도는 직접 그렸다. 플러그인 규격은 Claude Code 문서(code.claude.com/docs/en/plugins, 2026-12-22 하위 에이전트가 읽은 보고)와 <code>claude plugin validate</code>의 결과를 따랐다. 화면 속 서비스 이름, 저자, 링크는 예시 값이다.
+</footer>
+
+</main>
+</body>
+</html>

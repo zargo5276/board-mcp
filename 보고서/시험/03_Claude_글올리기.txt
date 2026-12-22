@@ -1,0 +1,13 @@
+> 게시판에 내 서비스 올려 줘. 서비스 이름은 '날씨알림 (예시)', 저자는 '김하늘 (예시)', 깃허브 링크는 https://github.com/example/weather-note, 배포 링크는 https://example.com/weather, 데모 영상 링크는 https://example.com/weather-demo.mp4, 설명은 '아침마다 오늘 날씨와 우산이 필요한지를 알려 주는 웹 서비스입니다. 시험을 위해 올린 예시 글입니다.' 그대로 올리고, 글 번호와 어떤 도구를 불렀는지 알려 줘.
+
+게시판에 '날씨알림 (예시)' 글을 올렸습니다. 글 번호는 **2**번입니다.
+
+- 서비스 이름: 날씨알림 (예시)
+- 저자: 김하늘 (예시)
+- 설명: 주신 문장 그대로 들어갔습니다.
+- 깃허브: https://github.com/example/weather-note
+- 데모 영상: https://example.com/weather-demo.mp4
+- 배포 링크: https://example.com/weather
+
+사용한 도구는 `mcp__plugin_board_board__create_post` 하나입니다. 게시판은 여섯 항목이 모두 채워졌다고 받아들였고, 돌려받은 내용도 입력값과 같습니다. 글 화면을 직접 열어 확인하지는 않았습니다.
+

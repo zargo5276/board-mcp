@@ -7,6 +7,8 @@
   - `board_mcp/`: 게시판에 글을 읽고 쓰는 MCP 서버 (Python, uv, 공식 MCP SDK 2.x)
   - `skills/board-guide/`: Claude에게 게시판 쓰는 법을 알려 주는 스킬
 - `.claude-plugin/marketplace.json`: 이 저장소를 플러그인 마켓플레이스로 만드는 목록 파일.
+- `보고서/보고서.html`: 만든 과정, 쓰인 기술, 기능, 실제로 시험한 화면 15장을 정리한 보고서. 내려받아 브라우저로 엽니다.
+- `tests/e2e_browser.py`: 브라우저를 띄워 게시판을 눌러 보는 시험.
 
 ```
 브라우저 ──────────────────────────┐
@@ -106,6 +108,12 @@ uv run python smoke_test.py
 ```
 
 플러그인의 `.mcp.json`에 적힌 명령으로 MCP 서버를 켜고 기능을 차례로 불러 봅니다. 필수 항목을 하나씩 비운 글이 거절되는지도 봅니다. 시험용 글은 끝에 지웁니다.
+
+브라우저로 눌러 보는 시험은 게시판을 빈 저장 파일로 따로 켠 뒤 돌립니다. Edge가 설치돼 있어야 하고, 걸음마다 화면을 그림으로 남깁니다. `after` 단계는 그 사이에 Claude Code로 글과 댓글을 하나씩 올린 뒤에 돌립니다.
+
+```
+uv run --no-project --with playwright python tests/e2e_browser.py http://127.0.0.1:8010 보고서/img people
+```
 
 파일의 꼴은 `claude plugin validate .`과 `claude plugin validate plugins/board`로 검사합니다. 플러그인을 고쳐 배포할 때는 `plugins/board/.claude-plugin/plugin.json`의 `version`을 올립니다.
 

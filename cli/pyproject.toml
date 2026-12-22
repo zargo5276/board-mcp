@@ -1,6 +1,6 @@
 [project]
 name = "board-cli"
-version = "0.1.0"
+version = "0.2.0"
 description = "웹 서비스 소개 게시판을 터미널에서 쓰는 CLI: 목록, 읽기, 올리기, 고치기, 지우기, 댓글, 데모 영상 녹화"
 readme = "README.md"
 requires-python = ">=3.11"

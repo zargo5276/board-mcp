@@ -1,0 +1,12 @@
+# 배포에는 frontend와 backend만 올린다.
+/*
+!/frontend
+!/backend
+!/vercel.json
+node_modules
+dist
+.venv
+__pycache__
+*.db
+*.db-journal
+.env*

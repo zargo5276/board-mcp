@@ -26,7 +26,7 @@ mcp = MCPServer(
         "사용자가 말하지 않은 항목을 지어내지 말고 사용자에게 묻는다. "
         "글을 올릴 때 사용자가 정한 비밀번호가 있어야 그 글을 고치거나 지울 수 있다. 비밀번호를 지어내거나 짐작하지 않는다. "
         "누구나 보는 공개 사이트다. 글과 댓글을 올리거나 고치거나 지우기 전에 올릴 내용을 보여 주고 사용자의 확인을 받는다. "
-        "글 번호를 모르면 먼저 list_posts로 목록을 본다. 수정과 삭제는 사용자가 요청한 글에만 한다."
+        "글 번호를 모르면 먼저 list_posts로 목록을 보거나 q에 낱말을 넣어 찾는다. 수정과 삭제는 사용자가 요청한 글에만 한다."
     ),
 )
 
@@ -38,7 +38,7 @@ def _call(method: str, path: str, **kwargs: Any) -> Any:
     except httpx.ConnectError:
         raise ToolError(
             f"게시판 웹사이트({BOARD_URL})에 연결하지 못했습니다. "
-            "인터넷 연결을 확인해 주세요. 이 PC의 게시판을 쓰는 중이면 web 폴더에서 `uv run web`으로 먼저 켜 주세요."
+            "인터넷 연결을 확인해 주세요. 이 PC의 게시판을 쓰는 중이면 backend 폴더에서 `uv run board-api`로 먼저 켜 주세요."
         ) from None
     except httpx.HTTPError as e:
         raise ToolError(f"게시판 웹사이트에 요청하다 실패했습니다: {e}") from None
@@ -63,14 +63,15 @@ def _password_header(password: str) -> dict:
 
 
 @mcp.tool()
-def list_posts(limit: int = 20, offset: int = 0) -> dict:
+def list_posts(limit: int = 20, offset: int = 0, q: str = "") -> dict:
     """소개된 서비스 목록을 최신 글부터 보여 준다. 설명은 앞 120자(summary)만 들어 있다.
 
     Args:
         limit: 한 번에 가져올 글 수 (1~100).
         offset: 앞에서 건너뛸 글 수. 다음 쪽을 볼 때 쓴다.
+        q: 검색어. 서비스 이름, 저자, 설명에서 찾는다. 비우면 전체 목록이다.
     """
-    return _call("GET", "/api/posts", params={"limit": limit, "offset": offset})
+    return _call("GET", "/api/posts", params={"limit": limit, "offset": offset, "q": q})
 
 
 @mcp.tool()
@@ -136,9 +137,7 @@ def update_post(
     changes = {k: v for k, v in changes.items() if v is not None}
     if not changes:
         raise ToolError("바꿀 항목을 하나 이상 넣어 주세요.")
-    current = _call("GET", f"/api/posts/{post_id}")
-    body = {k: current.get(k, "") for k in POST_FIELDS} | changes
-    return _call("PUT", f"/api/posts/{post_id}", json=body | {"password": password})
+    return _call("PATCH", f"/api/posts/{post_id}", json=changes | {"password": password})
 
 
 @mcp.tool()

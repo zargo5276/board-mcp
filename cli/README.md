@@ -21,7 +21,7 @@ uvx --from "git+https://github.com/zargo5276/board-mcp#subdirectory=cli" board l
 
 | 명령 | 하는 일 |
 |---|---|
-| `board list [--limit 20] [--offset 0]` | 소개된 서비스 목록 |
+| `board list [-q 검색어] [--limit 20] [--offset 0]` | 소개된 서비스 목록. `-q`는 서비스 이름, 저자, 설명에서 찾습니다 |
 | `board show <번호>` | 소개 글 하나와 댓글 |
 | `board post --title … --author … --github … --deploy … --demo … --description …` | 소개 글 올리기. 여섯 항목이 모두 필요합니다 |
 | `board edit <번호> [바꿀 항목]` | 소개 글 고치기. 바꿀 항목만 넣습니다 |

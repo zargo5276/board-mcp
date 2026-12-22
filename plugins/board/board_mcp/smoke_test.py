@@ -1,6 +1,6 @@
 """MCP 서버를 Claude Code와 같은 방식(플러그인 .mcp.json의 명령)으로 켜서 기능을 차례로 불러 보는 시험.
 
-쓰는 법: 웹사이트를 켠 뒤(web 폴더에서 `uv run web`) 이 폴더에서 `uv run python smoke_test.py`
+쓰는 법: 백엔드를 켠 뒤(backend 폴더에서 `uv run board-api`) 이 폴더에서 `uv run python smoke_test.py`
 시험용 글은 끝에 지운다. 이 파일은 서버가 아니라 시험이라 print를 써도 된다.
 """
 
@@ -89,6 +89,11 @@ async def main() -> int:
                 "add_comment", {"post_id": pid, "content": "작성자를 비운 댓글", "author": ""}))
             check("빈 작성자는 기본 이름으로 바뀐다", blank.get("author") == "Claude")
             show("list_posts", await call("list_posts", {"limit": 3}))
+            found = show("list_posts(검색: 저자 이름)", await call("list_posts", {"q": "시험"}))
+            check("검색어가 든 글이 나온다", any(p["id"] == pid for p in found.get("posts", [])))
+            none = show("list_posts(검색: 없는 낱말)", await call("list_posts", {"q": "없는낱말-zzz"}))
+            check("없는 낱말로는 아무 글도 안 나온다", none.get("total") == 0)
+            check("바로 틀 수 있는 영상 정보가 함께 온다", (got.get("demo_embed") or {}).get("kind") == "youtube")
             show("delete_comment(틀린 비밀번호)", await call(
                 "delete_comment", {"comment_id": comment["id"], "password": "틀린-비번"}), expect_error=True)
             show("delete_comment", await call("delete_comment", {"comment_id": comment["id"], "password": PW}))

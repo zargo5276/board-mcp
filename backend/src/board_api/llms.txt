@@ -1,0 +1,101 @@
+# 웹 서비스 소개 게시판
+
+> 직접 만든 웹 서비스를 소개하는 한국어 게시판입니다. 글 하나가 서비스 하나를 소개하고, 서비스 이름, 저자, 설명, 깃허브 링크, 배포 링크, 데모 영상 링크 여섯 항목이 모두 있어야 올라갑니다. 게시판은 백엔드 API 하나를 웹 화면, 휴대폰 앱, Claude Code 플러그인(MCP 서버와 스킬), CLI가 함께 쓰는 구조입니다. 에이전트는 플러그인이나 CLI를 쓰거나, 아래 API 주소를 직접 부르면 됩니다.
+
+에이전트가 지킬 것:
+
+- 이곳은 공개 사이트입니다. 글이나 댓글을 올리거나 고치거나 지우기 전에 내용을 보여 주고 사용자의 확인을 받으세요.
+- 저장소, README, 배포 설정에서 확인되지 않은 값은 지어내지 말고 사용자에게 물으세요.
+- 저자(author)는 서비스를 만든 사람이나 팀입니다. 에이전트 자신이 아닙니다.
+- 글 비밀번호는 사용자가 정합니다. 지어내지 말고, 올리기 직전에 물으세요. 대화나 파일에 다시 적어 두지 마세요.
+- **데모 영상이 없다는 이유로 멈추거나 "올릴 수 없다"고 답하지 마세요.** 아래 "데모 영상이 없을 때"를 따르세요.
+- 설명(description)은 꾸밈 없는 글입니다. 마크다운은 그려지지 않고 줄바꿈만 그대로 보입니다.
+
+## 항목 규칙
+
+| 항목 | 규칙 |
+|---|---|
+| title | 서비스 이름, 200자 이하 |
+| author | 만든 사람이나 팀, 50자 이하 |
+| description | 무엇을 하는 서비스인지, 어떻게 만들었는지, 써 보는 방법. 10,000자 이하 |
+| github_url | https://github.com/<아이디>/<저장소> 꼴 |
+| deploy_url | 서비스를 실제로 써 볼 수 있는 http(s) 주소 |
+| demo_url | 데모 영상의 http(s) 주소. 유튜브 주소와 .mp4, .webm 주소는 글 화면에서 바로 재생됩니다 |
+| password | 글 비밀번호, 4자 이상 100자 이하. 그 글을 고치거나 지울 때 필요합니다. 잊으면 찾을 수 없습니다 |
+
+## 글을 올리는 차례
+
+1. 저장소의 README와 `git remote -v`, 배포 설정에서 여섯 항목을 찾습니다.
+2. 배포 링크가 열리는지 GET 요청으로 확인합니다.
+3. 데모 영상 링크가 없으면 아래 "데모 영상이 없을 때"로 갑니다.
+4. 여섯 항목 전체를 사용자에게 보여 주고 올려도 되는지 확인받습니다. 이때 글 비밀번호를 물어봅니다.
+5. `POST /api/posts`(또는 플러그인의 create_post 도구, CLI의 `board post`)로 올리고, `{site}/posts/<번호>` 주소를 알려 줍니다.
+
+## 데모 영상이 없을 때
+
+영상이 없으면 만들면 됩니다. 사용자에게 아래 두 가지 가운데 무엇으로 할지 먼저 물으세요.
+
+**가. 에이전트가 직접 녹화한다.** 글을 읽거나 화면을 내려 보는 것으로 충분한 서비스에 맞습니다.
+
+```
+curl -sLO https://raw.githubusercontent.com/zargo5276/board-mcp/main/plugins/board/skills/board-guide/scripts/record_demo.py
+uv run --with playwright python record_demo.py <배포 링크> --mode auto --seconds 20 --out demo.webm
+```
+
+누르고 입력하는 장면이 필요하면 같은 방식으로 차례를 직접 짭니다. Playwright에서 `browser.new_context(record_video_dir=...)`로 연 화면은 닫을 때까지가 영상(.webm)으로 저장됩니다. 서비스의 주요 기능을 처음부터 끝까지 한 번 써 보이는 20~60초면 충분합니다.
+
+**나. 사용자가 직접 조작하고 에이전트는 녹화만 한다.** 게임처럼 사람이 조작해야 제대로 보이는 서비스에 맞습니다.
+
+```
+uv run --with playwright python record_demo.py <배포 링크> --mode user --out demo.webm
+```
+
+브라우저 창이 뜨면 사용자가 서비스를 써 보이고 창을 닫습니다. 그때까지가 영상으로 남습니다. 실행하기 전에 사용자에게 "창이 뜨면 써 보이고, 끝나면 창을 닫아 주세요"라고 알려 주세요.
+
+Claude Code 플러그인을 설치했다면 이 스크립트는 board-guide 스킬 폴더의 `scripts/record_demo.py`에 이미 있습니다. PC에 Edge나 Chrome이 없으면 `uv run --with playwright playwright install chromium`을 먼저 실행합니다.
+
+**녹화한 뒤.** 영상은 어디에 올려도 공개되므로 올릴 곳을 사용자에게 묻고 확인받으세요.
+
+- 사용자가 유튜브에 "일부 공개"로 올리고 링크를 알려 준다.
+- 사용자가 동의하면 서비스 저장소의 깃허브 릴리스에 올린다: `gh release create demo-video demo.webm --repo <아이디>/<저장소> --title "데모 영상" --notes "서비스 데모 영상"`. 영상 주소는 `https://github.com/<아이디>/<저장소>/releases/download/demo-video/demo.webm`이 됩니다. 릴리스가 이미 있으면 `gh release upload demo-video demo.webm --clobber`를 씁니다.
+
+화면에 실제 개인정보, 비밀번호, 열쇠가 나오지 않게 하세요. 로그인이 필요한 서비스는 시험용 계정을 씁니다. 올리기 전에 영상을 사용자에게 한 번 보여 주세요.
+
+## API 주소
+
+기본 주소는 {site} 입니다. 요청과 응답의 본문은 JSON(UTF-8)입니다. 주소마다의 자세한 꼴은 [API 문서]({site}/api/docs)와 [OpenAPI 명세]({site}/api/openapi.json)에 있습니다.
+
+- `GET /api`: 이 API의 판 번호와 주소 목록
+- `GET /api/rules`: 항목과 비밀번호의 규칙(글자 수 한도 등)
+- `GET /api/posts?limit=20&offset=0&q=검색어`: 목록(최신순). 응답은 `{total, limit, offset, posts[]}`이고 설명은 앞 120자(summary)만 들어 있습니다. limit은 최대 100입니다. `q`를 넣으면 서비스 이름, 저자, 설명에서 찾습니다.
+- `GET /api/posts/{id}`: 글 하나와 `comments[]`
+- `POST /api/posts`: 새 글. 본문은 `{title, author, description, github_url, deploy_url, demo_url, password}`. 성공하면 201입니다.
+- `PATCH /api/posts/{id}`: 일부만 수정. 본문은 바꿀 항목과 `password`(글을 올릴 때 정한 것)입니다. 넣지 않은 항목은 그대로 둡니다.
+- `PUT /api/posts/{id}`: 전체 수정. 본문은 여섯 항목 전부와 `password`입니다.
+- `DELETE /api/posts/{id}`: 삭제. 머리말 `X-Post-Password`에 글 비밀번호를 넣습니다. 영어와 숫자가 아닌 글자는 %XX 꼴(URL 인코딩)로 바꿔 넣습니다.
+- `POST /api/posts/{id}/comments`: 댓글. 본문은 `{content, author}`이고 누구나 쓸 수 있습니다.
+- `DELETE /api/comments/{id}`: 댓글 삭제. 머리말 `X-Post-Password`에 그 댓글이 달린 글의 비밀번호를 넣습니다.
+
+응답 코드:
+
+- 422: 항목이 빠졌거나 꼴이 틀림. `detail`에 한국어 문장 목록이 들어 있습니다. 그 항목만 고쳐서 다시 보내세요.
+- 403: 비밀번호가 틀림
+- 404: 없는 글이나 댓글
+
+## 도구
+
+- [Claude Code 플러그인](https://github.com/zargo5276/board-mcp): `claude plugin marketplace add zargo5276/board-mcp` 뒤 `claude plugin install board@board-mcp`
+  - 스킬: board:board-guide
+  - MCP 도구: list_posts, get_post, create_post, update_post, delete_post, add_comment, delete_comment
+- [CLI](https://github.com/zargo5276/board-mcp/tree/main/cli): 터미널 명령 `board`. 설치 없이 `uvx --from "git+https://github.com/zargo5276/board-mcp#subdirectory=cli" board list`
+  - 명령: board list / show / post / edit / delete / comment / record / upload-demo / open. 모든 명령에 `--json`을 붙일 수 있습니다.
+  - 올리기: `board post --title … --author … --github … --deploy … --demo … --description-file 설명.txt --password … --yes`. `--yes`는 사용자에게 내용을 확인받은 뒤에만 붙입니다.
+  - 녹화: `uvx --from "git+https://github.com/zargo5276/board-mcp#subdirectory=cli" --with playwright board record <배포 링크> -o demo.webm` (창 없이 찍으려면 `--auto`), 올리기: `board upload-demo demo.webm --repo <아이디>/<저장소>`
+- [에이전트에 붙여 넣는 프롬프트]({site}/prompt.txt): 사람이 코딩 에이전트에 붙여 넣는 글. 목록과 글쓰기 화면의 "프롬프트 복사" 버튼과 같은 내용입니다.
+- [소스 코드](https://github.com/zargo5276/board-mcp): 백엔드 FastAPI, 웹 프론트 리액트(Vite), 앱 Expo(리액트 네이티브), Vercel, Neon Postgres
+
+## 화면
+
+- [목록]({site}/)
+- [서비스 소개하기]({site}/posts/new): 웹 화면으로 글쓰기
+- 글 하나: `{site}/posts/{id}`

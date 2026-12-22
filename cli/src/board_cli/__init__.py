@@ -111,8 +111,8 @@ def post_text(post: dict) -> str:
 
 
 def cmd_list(args):
-    data = call(args, "GET", "/api/posts", params={"limit": args.limit, "offset": args.offset})
-    lines = [f"소개된 서비스 {data['total']}개"]
+    data = call(args, "GET", "/api/posts", params={"limit": args.limit, "offset": args.offset, "q": args.q})
+    lines = [f"소개된 서비스 {data['total']}개" + (f" (검색: {args.q})" if args.q else "")]
     for p in data["posts"]:
         lines.append(f"[{p['id']}] {p['title']}  ({p['author']}, {p['created_at'][:10]}, 댓글 {p['comment_count']})")
         lines.append(f"     {p['deploy_url']}")
@@ -149,10 +149,8 @@ def cmd_edit(args):
     changes = {k: v for k, v in changes.items() if v is not None}
     if not changes:
         raise Fail("바꿀 항목을 하나 이상 넣어 주세요. 예: board edit 3 --deploy https://새-주소")
-    current = call(args, "GET", f"/api/posts/{args.id}")
-    body = {key: current[key] for _, key, _ in FIELDS} | changes
-    body["password"] = password_of(args, "이 글의 비밀번호: ")
-    post = call(args, "PUT", f"/api/posts/{args.id}", json=body)
+    changes["password"] = password_of(args, "이 글의 비밀번호: ")
+    post = call(args, "PATCH", f"/api/posts/{args.id}", json=changes)
     out(args, post, f"고쳤습니다: {args.url.rstrip('/')}/posts/{post['id']}")
 
 
@@ -232,6 +230,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest="command", required=True, metavar="명령")
 
     p = sub.add_parser("list", parents=[common], help="소개된 서비스 목록")
+    p.add_argument("-q", default="", metavar="검색어", help="서비스 이름, 저자, 설명에서 찾는다")
     p.add_argument("--limit", type=int, default=20)
     p.add_argument("--offset", type=int, default=0)
     p.set_defaults(func=cmd_list)

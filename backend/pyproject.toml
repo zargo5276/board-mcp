@@ -1,0 +1,17 @@
+[project]
+name = "board-api"
+version = "1.0.0"
+description = "웹 서비스 소개 게시판의 백엔드 API (FastAPI. 저장은 SQLite 또는 Postgres)"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.168.4",
+    "psycopg[binary]>=3.2",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[project.scripts]
+board-api = "board_api:main"
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"

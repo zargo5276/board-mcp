@@ -4,6 +4,7 @@
 시험 글 하나를 만들고 끝에 지운다. 기대와 다르면 그 자리에서 멈춘다.
 """
 
+import re
 import sys
 from playwright.sync_api import sync_playwright
 U, OUT = sys.argv[1], sys.argv[2]
@@ -26,7 +27,7 @@ with sync_playwright() as p:
     page.fill("input[name=password]", "abc"); page.click("form.post-form button[type=submit]")
     ok("3자 비밀번호는 브라우저가 막는다", page.url.endswith("/posts/new"))
     page.fill("input[name=password]", "맞는비번1"); page.screenshot(path=OUT + "\\n_form.png", full_page=True)
-    page.click("form.post-form button[type=submit]"); page.wait_for_url("**/posts/*")
+    page.click("form.post-form button[type=submit]"); page.wait_for_url(re.compile(r"/posts/\d+$"))
     post_url = page.url
     ok("mp4 주소는 영상으로 바로 뜬다", page.locator(".video video").count() == 1)
     # 수정: 틀린 비밀번호

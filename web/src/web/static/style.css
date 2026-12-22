@@ -1,0 +1,137 @@
+@font-face { font-family: Pretendard; font-weight: 400; font-display: swap; src: url(fonts/Pretendard-Regular.woff2) format("woff2"); }
+@font-face { font-family: Pretendard; font-weight: 600; font-display: swap; src: url(fonts/Pretendard-SemiBold.woff2) format("woff2"); }
+@font-face { font-family: Pretendard; font-weight: 700; font-display: swap; src: url(fonts/Pretendard-Bold.woff2) format("woff2"); }
+
+:root {
+  --bg: #FFFFFF;
+  --layer: #F3F4F7;
+  --ink: #1B2233;
+  --dim: #5F646E;
+  --line: #D5D8DE;
+  --accent: #34479E;
+  --danger: #C8323A;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 17px/1.6 Pretendard, "Malgun Gothic", sans-serif;
+  word-break: keep-all;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.top, main { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.brand { color: var(--ink); font-size: 22px; font-weight: 700; }
+.brand:hover { text-decoration: none; }
+
+main { padding-top: 32px; padding-bottom: 96px; }
+
+h1 { margin: 0 0 24px; font-size: 32px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { margin: 0 0 16px; font-size: 20px; font-weight: 600; }
+.count { color: var(--dim); font-weight: 400; font-size: 0.7em; }
+
+/* 버튼 */
+.button {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.button:hover { border-color: var(--ink); text-decoration: none; }
+.button.primary { border-color: var(--accent); background: var(--accent); color: #FFFFFF; }
+.button.primary:hover { background: #2A3A85; border-color: #2A3A85; }
+.button.danger { color: var(--danger); }
+.button.danger:hover { border-color: var(--danger); }
+.link { padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; }
+.link.danger { color: var(--danger); }
+.link:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 목록 */
+.posts { width: 100%; border-collapse: collapse; }
+.posts th {
+  padding: 8px;
+  border-bottom: 1.5px solid var(--line);
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+.posts td { padding: 16px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.posts .num { width: 64px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.posts .author { width: 140px; }
+.posts .date { width: 150px; color: var(--dim); font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.posts .title a { color: var(--ink); font-weight: 600; }
+.comment-count { margin-left: 8px; color: var(--dim); font-size: 14px; white-space: nowrap; }
+
+.pages { display: flex; gap: 4px; margin-top: 24px; }
+.pages a, .pages strong { min-width: 36px; padding: 4px 8px; border-radius: 6px; text-align: center; }
+.pages strong { background: var(--ink); color: #FFFFFF; font-weight: 600; }
+.pages a { color: var(--ink); }
+.pages a:hover { background: var(--layer); text-decoration: none; }
+
+.empty { padding: 48px 0; color: var(--dim); }
+
+/* 글 한 편 */
+.meta { margin: 0 0 16px; color: var(--dim); font-size: 15px; }
+.post h1 { margin-bottom: 8px; }
+.post .meta { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.post .body { min-height: 120px; padding: 8px 0 32px; }
+.actions { display: flex; gap: 8px; align-items: center; }
+.actions form { margin: 0; }
+
+/* 댓글 */
+.comments { margin-top: 48px; padding: 24px; border-radius: 12px; background: var(--layer); }
+.comment { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.comment .meta { margin-bottom: 4px; }
+.comment form { margin: 4px 0 0; }
+.comment-form { margin-top: 24px; }
+
+/* 입력 */
+label { display: block; margin-bottom: 16px; color: var(--dim); font-size: 15px; font-weight: 600; }
+input, textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+input:focus, textarea:focus { border-color: var(--accent); outline: none; }
+textarea { resize: vertical; }
+.comment-form input { max-width: 240px; }
+
+.error { margin: 0 0 16px; padding: 8px 12px; border: 1.5px solid var(--danger); border-radius: 6px; color: var(--danger); font-weight: 600; }
+
+@media (max-width: 640px) {
+  .posts .num, .posts th.author, .posts td.author { display: none; }
+  .posts .date { width: auto; }
+  h1 { font-size: 26px; }
+}

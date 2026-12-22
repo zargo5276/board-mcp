@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} · 게시판{% endblock %}
+{% block content %}
+<article class="post">
+  <h1>{{ post.title }}</h1>
+  <p class="meta">
+    {{ post.author }} · {{ post.created_at[:16] }}
+    {% if post.updated_at != post.created_at %}· 수정 {{ post.updated_at[:16] }}{% endif %}
+  </p>
+  <div class="body">{{ post.content }}</div>
+  <div class="actions">
+    <a class="button" href="/">목록</a>
+    <a class="button" href="/posts/{{ post.id }}/edit">수정</a>
+    <form method="post" action="/posts/{{ post.id }}/delete" onsubmit="return confirm('이 글을 지울까요? 댓글도 함께 지워집니다.')">
+      <button class="button danger" type="submit">삭제</button>
+    </form>
+  </div>
+</article>
+
+<section id="comments" class="comments">
+  <h2>댓글 <span class="count">{{ post.comments|length }}</span></h2>
+
+  {% for c in post.comments %}
+  <div class="comment">
+    <p class="meta">{{ c.author }} · {{ c.created_at[:16] }}</p>
+    <div class="body">{{ c.content }}</div>
+    <form method="post" action="/comments/{{ c.id }}/delete" onsubmit="return confirm('이 댓글을 지울까요?')">
+      <button class="link danger" type="submit">삭제</button>
+    </form>
+  </div>
+  {% endfor %}
+
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form class="comment-form" method="post" action="/posts/{{ post.id }}/comments">
+    <label>작성자 <input name="author" maxlength="50" required></label>
+    <label>내용 <textarea name="content" rows="3" maxlength="2000" required></textarea></label>
+    <button class="button primary" type="submit">댓글 달기</button>
+  </form>
+</section>
+{% endblock %}

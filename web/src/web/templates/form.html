@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ "글 수정" if post else "글쓰기" }} · 게시판{% endblock %}
+{% block content %}
+{% set d = post or draft or {} %}
+<h1>{{ "글 수정" if post else "글쓰기" }}</h1>
+
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+<form class="post-form" method="post" action="{{ '/posts/' ~ post.id ~ '/edit' if post else '/posts' }}">
+  <label>제목 <input name="title" value="{{ d.title or '' }}" maxlength="200" required autofocus></label>
+  {% if post %}
+  <p class="meta">작성자 {{ post.author }}</p>
+  {% else %}
+  <label>작성자 <input name="author" value="{{ d.author or '' }}" maxlength="50" required></label>
+  {% endif %}
+  <label>내용 <textarea name="content" rows="14" maxlength="10000" required>{{ d.content or '' }}</textarea></label>
+  <div class="actions">
+    <button class="button primary" type="submit">{{ "저장" if post else "올리기" }}</button>
+    <a class="button" href="{{ '/posts/' ~ post.id if post else '/' }}">취소</a>
+  </div>
+</form>
+{% endblock %}

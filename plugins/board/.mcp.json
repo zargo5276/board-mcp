@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "board": {
+      "command": "uv",
+      "args": ["run", "--directory", "${CLAUDE_PLUGIN_ROOT}/board_mcp", "board-mcp"],
+      "env": {
+        "BOARD_URL": "${BOARD_URL:-http://127.0.0.1:8000}"
+      }
+    }
+  }
+}

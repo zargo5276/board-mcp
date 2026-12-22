@@ -1,0 +1,17 @@
+{
+  "name": "board-mcp",
+  "owner": {
+    "name": "zargo5276",
+    "url": "https://github.com/zargo5276"
+  },
+  "metadata": {
+    "description": "웹 서비스 소개 게시판을 Claude Code에서 쓰게 해 주는 플러그인"
+  },
+  "plugins": [
+    {
+      "name": "board",
+      "source": "./plugins/board",
+      "description": "웹 서비스 소개 게시판에 글을 읽고 쓰는 MCP 서버와, 그 게시판을 쓰는 법을 알려 주는 스킬"
+    }
+  ]
+}

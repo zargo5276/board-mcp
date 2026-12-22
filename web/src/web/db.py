@@ -1,4 +1,4 @@
-"""게시판의 글과 댓글을 SQLite 파일 하나에 저장하고 꺼내는 함수 모음."""
+"""웹 서비스 소개 글과 댓글을 SQLite 파일 하나에 저장하고 꺼내는 함수 모음."""
 
 import os
 import sqlite3
@@ -11,12 +11,15 @@ DB_PATH = Path(os.environ.get("BOARD_DB") or Path(__file__).resolve().parents[2]
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS posts (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    title      TEXT NOT NULL,
-    author     TEXT NOT NULL,
-    content    TEXT NOT NULL,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    title       TEXT NOT NULL,              -- 서비스 이름
+    author      TEXT NOT NULL,              -- 저자
+    description TEXT NOT NULL,              -- 설명
+    github_url  TEXT NOT NULL DEFAULT '',   -- 깃허브 링크
+    demo_url    TEXT NOT NULL DEFAULT '',   -- 데모 영상 링크
+    deploy_url  TEXT NOT NULL DEFAULT '',   -- 배포 링크
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS comments (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -27,6 +30,8 @@ CREATE TABLE IF NOT EXISTS comments (
 );
 CREATE INDEX IF NOT EXISTS idx_comments_post ON comments(post_id);
 """
+
+POST_FIELDS = ("title", "author", "description", "github_url", "demo_url", "deploy_url")
 
 
 def _now() -> str:
@@ -48,6 +53,13 @@ def connect():
 def init() -> None:
     with connect() as conn:
         conn.executescript(SCHEMA)
+        # 링크 칸이 없던 예전 저장 파일을 지금 꼴로 맞춘다. 예전 글의 링크는 빈 값으로 남는다.
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(posts)")}
+        if "content" in columns and "description" not in columns:
+            conn.execute("ALTER TABLE posts RENAME COLUMN content TO description")
+        for name in ("github_url", "demo_url", "deploy_url"):
+            if name not in columns:
+                conn.execute(f"ALTER TABLE posts ADD COLUMN {name} TEXT NOT NULL DEFAULT ''")
 
 
 def count_posts() -> int:
@@ -59,7 +71,8 @@ def list_posts(limit: int = 20, offset: int = 0) -> list[dict]:
     with connect() as conn:
         rows = conn.execute(
             """
-            SELECT p.id, p.title, p.author, p.created_at, p.updated_at,
+            SELECT p.id, p.title, p.author, substr(p.description, 1, 120) AS summary,
+                   p.github_url, p.demo_url, p.deploy_url, p.created_at, p.updated_at,
                    (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comment_count
             FROM posts p ORDER BY p.id DESC LIMIT ? OFFSET ?
             """,
@@ -82,22 +95,23 @@ def get_post(post_id: int) -> dict | None:
         return post
 
 
-def create_post(title: str, author: str, content: str) -> dict:
+def create_post(data: dict) -> dict:
     now = _now()
     with connect() as conn:
         cur = conn.execute(
-            "INSERT INTO posts (title, author, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
-            (title, author, content, now, now),
+            f"INSERT INTO posts ({', '.join(POST_FIELDS)}, created_at, updated_at) "
+            f"VALUES ({', '.join('?' * len(POST_FIELDS))}, ?, ?)",
+            (*(data[f] for f in POST_FIELDS), now, now),
         )
         post_id = cur.lastrowid
     return get_post(post_id)
 
 
-def update_post(post_id: int, title: str, content: str) -> dict | None:
+def update_post(post_id: int, data: dict) -> dict | None:
     with connect() as conn:
         cur = conn.execute(
-            "UPDATE posts SET title = ?, content = ?, updated_at = ? WHERE id = ?",
-            (title, content, _now(), post_id),
+            f"UPDATE posts SET {', '.join(f'{f} = ?' for f in POST_FIELDS)}, updated_at = ? WHERE id = ?",
+            (*(data[f] for f in POST_FIELDS), _now(), post_id),
         )
         if cur.rowcount == 0:
             return None

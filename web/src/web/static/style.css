@@ -69,22 +69,15 @@ h2 { margin: 0 0 16px; font-size: 20px; font-weight: 600; }
 .link:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* 목록 */
-.posts { width: 100%; border-collapse: collapse; }
-.posts th {
-  padding: 8px;
-  border-bottom: 1.5px solid var(--line);
-  color: var(--dim);
-  font-size: 14px;
-  font-weight: 600;
-  text-align: left;
-}
-.posts td { padding: 16px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-.posts .num { width: 64px; color: var(--dim); font-variant-numeric: tabular-nums; }
-.posts .author { width: 140px; }
-.posts .date { width: 150px; color: var(--dim); font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.posts .title a { color: var(--ink); font-weight: 600; }
-.comment-count { margin-left: 8px; color: var(--dim); font-size: 14px; white-space: nowrap; }
+/* 목록: 서비스 하나가 한 줄 묶음 */
+.services { margin: 0; padding: 0; list-style: none; border-top: 1.5px solid var(--line); }
+.services li { padding: 24px 8px; border-bottom: 1px solid var(--line); }
+.services .head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.services .name { color: var(--ink); font-size: 22px; font-weight: 700; }
+.services .by { color: var(--dim); font-size: 15px; }
+.services .summary { margin: 8px 0 12px; overflow-wrap: anywhere; }
+.services .foot { display: flex; gap: 16px; flex-wrap: wrap; align-items: baseline; margin: 0; font-size: 15px; font-weight: 600; }
+.services .date { color: var(--dim); font-weight: 400; font-variant-numeric: tabular-nums; }
 
 .pages { display: flex; gap: 4px; margin-top: 24px; }
 .pages a, .pages strong { min-width: 36px; padding: 4px 8px; border-radius: 6px; text-align: center; }
@@ -98,6 +91,17 @@ h2 { margin: 0 0 16px; font-size: 20px; font-weight: 600; }
 .meta { margin: 0 0 16px; color: var(--dim); font-size: 15px; }
 .post h1 { margin-bottom: 8px; }
 .post .meta { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.sep { margin-left: 16px; }
+.lead { margin: -16px 0 24px; color: var(--dim); }
+.hint { display: block; margin-top: 4px; font-weight: 400; }
+
+/* 링크 세 개 */
+.links { display: grid; grid-template-columns: 120px 1fr; gap: 8px 16px; margin: 0 0 32px; padding: 16px 24px; border-radius: 12px; background: var(--layer); }
+.links dt { color: var(--dim); font-size: 15px; font-weight: 600; }
+.links dd { margin: 0; overflow-wrap: anywhere; }
+.missing { color: var(--dim); }
+.video { position: relative; margin: 0 0 32px; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #161C2C; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .body { white-space: pre-wrap; overflow-wrap: anywhere; }
 .post .body { min-height: 120px; padding: 8px 0 32px; }
 .actions { display: flex; gap: 8px; align-items: center; }
@@ -128,10 +132,11 @@ input:focus, textarea:focus { border-color: var(--accent); outline: none; }
 textarea { resize: vertical; }
 .comment-form input { max-width: 240px; }
 
+ul.error { list-style: none; }
 .error { margin: 0 0 16px; padding: 8px 12px; border: 1.5px solid var(--danger); border-radius: 6px; color: var(--danger); font-weight: 600; }
 
 @media (max-width: 640px) {
-  .posts .num, .posts th.author, .posts td.author { display: none; }
-  .posts .date { width: auto; }
   h1 { font-size: 26px; }
+  .links { grid-template-columns: 1fr; gap: 0 16px; }
+  .links dd { margin-bottom: 8px; }
 }

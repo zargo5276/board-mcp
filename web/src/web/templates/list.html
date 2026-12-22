@@ -1,26 +1,26 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>전체 글 <span class="count">{{ total }}</span></h1>
+<h1>소개된 서비스 <span class="count">{{ total }}</span></h1>
 
 {% if posts %}
-<table class="posts">
-  <thead>
-    <tr><th class="num">번호</th><th>제목</th><th class="author">작성자</th><th class="date">작성일</th></tr>
-  </thead>
-  <tbody>
-    {% for p in posts %}
-    <tr>
-      <td class="num">{{ p.id }}</td>
-      <td class="title">
-        <a href="/posts/{{ p.id }}">{{ p.title }}</a>
-        {% if p.comment_count %}<span class="comment-count">댓글 {{ p.comment_count }}</span>{% endif %}
-      </td>
-      <td class="author">{{ p.author }}</td>
-      <td class="date">{{ p.created_at[:16] }}</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
+<ul class="services">
+  {% for p in posts %}
+  <li>
+    <div class="head">
+      <a class="name" href="/posts/{{ p.id }}">{{ p.title }}</a>
+      <span class="by">{{ p.author }}</span>
+    </div>
+    <p class="summary">{{ p.summary }}{% if p.summary|length >= 120 %}…{% endif %}</p>
+    <p class="foot">
+      {% if p.deploy_url %}<a href="{{ p.deploy_url }}" target="_blank" rel="noopener noreferrer">배포</a>{% endif %}
+      {% if p.github_url %}<a href="{{ p.github_url }}" target="_blank" rel="noopener noreferrer">깃허브</a>{% endif %}
+      {% if p.demo_url %}<a href="{{ p.demo_url }}" target="_blank" rel="noopener noreferrer">데모 영상</a>{% endif %}
+      <span class="date">{{ p.created_at[:10] }}</span>
+      {% if p.comment_count %}<span class="date">댓글 {{ p.comment_count }}</span>{% endif %}
+    </p>
+  </li>
+  {% endfor %}
+</ul>
 
 {% if pages > 1 %}
 <nav class="pages" aria-label="쪽 이동">
@@ -31,6 +31,6 @@
 {% endif %}
 
 {% else %}
-<p class="empty">아직 글이 없습니다. <a href="/posts/new">첫 글을 써 보세요.</a></p>
+<p class="empty">아직 소개된 서비스가 없습니다. <a href="/posts/new">첫 서비스를 소개해 보세요.</a></p>
 {% endif %}
 {% endblock %}

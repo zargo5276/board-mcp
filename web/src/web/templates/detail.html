@@ -1,17 +1,38 @@
 {% extends "base.html" %}
-{% block title %}{{ post.title }} · 게시판{% endblock %}
+{% block title %}{{ post.title }} | 웹 서비스 소개 게시판{% endblock %}
 {% block content %}
 <article class="post">
   <h1>{{ post.title }}</h1>
   <p class="meta">
-    {{ post.author }} · {{ post.created_at[:16] }}
-    {% if post.updated_at != post.created_at %}· 수정 {{ post.updated_at[:16] }}{% endif %}
+    저자 {{ post.author }}
+    <span class="sep">등록 {{ post.created_at[:16] }}</span>
+    {% if post.updated_at != post.created_at %}<span class="sep">수정 {{ post.updated_at[:16] }}</span>{% endif %}
   </p>
-  <div class="body">{{ post.content }}</div>
+
+  <dl class="links">
+    <dt>배포 링크</dt>
+    <dd>{% if post.deploy_url %}<a href="{{ post.deploy_url }}" target="_blank" rel="noopener noreferrer">{{ post.deploy_url }}</a>{% else %}<span class="missing">없음</span>{% endif %}</dd>
+    <dt>깃허브 링크</dt>
+    <dd>{% if post.github_url %}<a href="{{ post.github_url }}" target="_blank" rel="noopener noreferrer">{{ post.github_url }}</a>{% else %}<span class="missing">없음</span>{% endif %}</dd>
+    <dt>데모 영상</dt>
+    <dd>{% if post.demo_url %}<a href="{{ post.demo_url }}" target="_blank" rel="noopener noreferrer">{{ post.demo_url }}</a>{% else %}<span class="missing">없음</span>{% endif %}</dd>
+  </dl>
+
+  {% if embed %}
+  <div class="video">
+    <iframe src="{{ embed }}" title="{{ post.title }} 데모 영상" loading="lazy" allowfullscreen
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+            referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </div>
+  {% endif %}
+
+  <h2>설명</h2>
+  <div class="body">{{ post.description }}</div>
+
   <div class="actions">
     <a class="button" href="/">목록</a>
     <a class="button" href="/posts/{{ post.id }}/edit">수정</a>
-    <form method="post" action="/posts/{{ post.id }}/delete" onsubmit="return confirm('이 글을 지울까요? 댓글도 함께 지워집니다.')">
+    <form method="post" action="/posts/{{ post.id }}/delete" onsubmit="return confirm('이 소개 글을 지울까요? 댓글도 함께 지워집니다.')">
       <button class="button danger" type="submit">삭제</button>
     </form>
   </div>
@@ -22,7 +43,7 @@
 
   {% for c in post.comments %}
   <div class="comment">
-    <p class="meta">{{ c.author }} · {{ c.created_at[:16] }}</p>
+    <p class="meta">{{ c.author }} <span class="sep">{{ c.created_at[:16] }}</span></p>
     <div class="body">{{ c.content }}</div>
     <form method="post" action="/comments/{{ c.id }}/delete" onsubmit="return confirm('이 댓글을 지울까요?')">
       <button class="link danger" type="submit">삭제</button>

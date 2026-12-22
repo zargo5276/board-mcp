@@ -7,6 +7,7 @@
 import asyncio
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -16,7 +17,8 @@ ROOT = Path(__file__).resolve().parent.parent  # 플러그인 폴더
 # 플러그인의 .mcp.json을 그대로 읽는다. Claude Code가 채워 주는 두 값만 여기서 대신 채운다.
 _text = (ROOT / ".mcp.json").read_text(encoding="utf-8")
 _text = _text.replace("${CLAUDE_PLUGIN_ROOT}", ROOT.as_posix())
-_text = _text.replace("${BOARD_URL:-http://127.0.0.1:8000}", os.environ.get("BOARD_URL", "http://127.0.0.1:8000"))
+# 시험은 글을 만들고 지운다. 주소를 정해 주지 않으면 공개 사이트가 아니라 이 PC의 게시판에 대고 돌린다.
+_text = re.sub(r"\$\{BOARD_URL:-[^}]*\}", os.environ.get("BOARD_URL", "http://127.0.0.1:8000"), _text)
 CONFIG = json.loads(_text)["mcpServers"]["board"]
 
 SAMPLE = {
@@ -26,7 +28,9 @@ SAMPLE = {
     "github_url": "https://github.com/example/example",
     "demo_url": "https://www.youtube.com/watch?v=abcdefghijk",
     "deploy_url": "https://example.com",
+    "password": "시험용-비번-1234",
 }
+PW = SAMPLE["password"]
 failures: list[str] = []
 
 
@@ -61,10 +65,20 @@ async def main() -> int:
             post = show("create_post", await call("create_post", SAMPLE))
             pid = post["id"]
             got = show("get_post", await call("get_post", {"post_id": pid}))
-            check("올린 여섯 항목이 그대로 읽힌다", all(got.get(k) == v for k, v in SAMPLE.items()))
+            check("올린 여섯 항목이 그대로 읽힌다", all(got.get(k) == v for k, v in SAMPLE.items() if k != "password"))
+            check("비밀번호는 읽은 글에 들어 있지 않다", PW not in json.dumps(got, ensure_ascii=False) and "password_hash" not in got)
+
+            # 일부러 틀리게: 비밀번호가 틀리거나 너무 짧으면 거절돼야 맞다.
+            show("update_post(틀린 비밀번호)", await call(
+                "update_post", {"post_id": pid, "password": "틀린-비번", "title": "바뀌면 안 됨"}), expect_error=True)
+            show("delete_post(틀린 비밀번호)", await call(
+                "delete_post", {"post_id": pid, "password": "틀린-비번"}), expect_error=True)
+            show("create_post(비밀번호 3자)", await call("create_post", SAMPLE | {"password": "abc"}), expect_error=True)
+            still = show("get_post(틀린 비밀번호 뒤)", await call("get_post", {"post_id": pid}))
+            check("틀린 비밀번호로는 글이 바뀌지도 지워지지도 않는다", still.get("title") == SAMPLE["title"])
 
             edited = show("update_post(배포 링크만)", await call(
-                "update_post", {"post_id": pid, "deploy_url": "https://example.org"}))
+                "update_post", {"post_id": pid, "password": PW, "deploy_url": "https://example.org"}))
             check("배포 링크만 바뀌고 나머지는 그대로다",
                   edited.get("deploy_url") == "https://example.org" and edited.get("github_url") == SAMPLE["github_url"]
                   and edited.get("description") == SAMPLE["description"])
@@ -75,7 +89,9 @@ async def main() -> int:
                 "add_comment", {"post_id": pid, "content": "작성자를 비운 댓글", "author": ""}))
             check("빈 작성자는 기본 이름으로 바뀐다", blank.get("author") == "Claude")
             show("list_posts", await call("list_posts", {"limit": 3}))
-            show("delete_comment", await call("delete_comment", {"comment_id": comment["id"]}))
+            show("delete_comment(틀린 비밀번호)", await call(
+                "delete_comment", {"comment_id": comment["id"], "password": "틀린-비번"}), expect_error=True)
+            show("delete_comment", await call("delete_comment", {"comment_id": comment["id"], "password": PW}))
 
             # 일부러 틀리게: 필수 항목이 비었거나 꼴이 틀리면 거절돼야 맞다.
             for key in ("title", "author", "description", "github_url", "demo_url", "deploy_url"):
@@ -85,9 +101,9 @@ async def main() -> int:
             show("create_post(주소가 아닌 글자)", await call(
                 "create_post", SAMPLE | {"demo_url": "영상은 나중에"}), expect_error=True)
             show("update_post(배포 링크를 비움)", await call(
-                "update_post", {"post_id": pid, "deploy_url": ""}), expect_error=True)
+                "update_post", {"post_id": pid, "password": PW, "deploy_url": ""}), expect_error=True)
 
-            show("delete_post", await call("delete_post", {"post_id": pid}))
+            show("delete_post", await call("delete_post", {"post_id": pid, "password": PW}))
             show("get_post(지운 글)", await call("get_post", {"post_id": pid}), expect_error=True)
 
     print("결과:", "모두 예상대로" if not failures else f"예상과 다른 것 {len(failures)}개: {failures}")

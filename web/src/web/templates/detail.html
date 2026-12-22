@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ post.title }} | 웹 서비스 소개 게시판{% endblock %}
 {% block content %}
+{% if auth_error %}<p class="error" role="alert">{{ auth_error }}</p>{% endif %}
 <article class="post">
   <h1>{{ post.title }}</h1>
   <p class="meta">
@@ -18,6 +19,9 @@
     <dd>{% if post.demo_url %}<a href="{{ post.demo_url }}" target="_blank" rel="noopener noreferrer">{{ post.demo_url }}</a>{% else %}<span class="missing">없음</span>{% endif %}</dd>
   </dl>
 
+  {% if video %}
+  <div class="video"><video src="{{ video }}" controls preload="metadata" playsinline></video></div>
+  {% endif %}
   {% if embed %}
   <div class="video">
     <iframe src="{{ embed }}" title="{{ post.title }} 데모 영상" loading="lazy" allowfullscreen
@@ -32,7 +36,8 @@
   <div class="actions">
     <a class="button" href="/">목록</a>
     <a class="button" href="/posts/{{ post.id }}/edit">수정</a>
-    <form method="post" action="/posts/{{ post.id }}/delete" onsubmit="return confirm('이 소개 글을 지울까요? 댓글도 함께 지워집니다.')">
+    <form method="post" action="/posts/{{ post.id }}/delete" onsubmit="return askDelete(this, '이 소개 글을 지울까요? 댓글도 함께 지워집니다.')">
+      <input type="hidden" name="password">
       <button class="button danger" type="submit">삭제</button>
     </form>
   </div>
@@ -45,7 +50,8 @@
   <div class="comment">
     <p class="meta">{{ c.author }} <span class="sep">{{ c.created_at[:16] }}</span></p>
     <div class="body">{{ c.content }}</div>
-    <form method="post" action="/comments/{{ c.id }}/delete" onsubmit="return confirm('이 댓글을 지울까요?')">
+    <form method="post" action="/comments/{{ c.id }}/delete" onsubmit="return askDelete(this, '이 댓글을 지울까요?')">
+      <input type="hidden" name="password">
       <button class="link danger" type="submit">삭제</button>
     </form>
   </div>
@@ -58,4 +64,41 @@
     <button class="button primary" type="submit">댓글 달기</button>
   </form>
 </section>
+
+{% if post.has_password %}
+<dialog id="pw-dialog" class="pw-dialog">
+  <form method="dialog">
+    <p id="pw-message"></p>
+    <label>글 비밀번호
+      <input id="pw-input" type="password" maxlength="100" required autocomplete="off">
+      <span class="hint">이 글을 올릴 때 정한 비밀번호입니다.</span>
+    </label>
+    <div class="actions">
+      <button class="button danger" type="submit" value="ok">지우기</button>
+      <button class="button" type="button" id="pw-cancel">취소</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+<script>
+  // 지우기 전에 묻는다. 비밀번호가 걸린 글이면 비밀번호를 받아 함께 보낸다.
+  function askDelete(form, message) {
+    const dialog = document.getElementById('pw-dialog');
+    if (!dialog) return confirm(message);
+    if (form.dataset.ready) return true;
+    const input = document.getElementById('pw-input');
+    document.getElementById('pw-message').textContent = message;
+    input.value = '';
+    dialog.onclose = () => {
+      if (dialog.returnValue !== 'ok') return;
+      form.password.value = input.value;
+      form.dataset.ready = '1';
+      form.submit();
+    };
+    document.getElementById('pw-cancel').onclick = () => dialog.close('cancel');
+    dialog.returnValue = '';
+    dialog.showModal();
+    return false;
+  }
+</script>
 {% endblock %}

@@ -1,11 +1,12 @@
 [project]
 name = "web"
 version = "0.1.0"
-description = "게시판 웹사이트 (FastAPI, SQLite, jinja2)"
+description = "게시판 웹사이트 (FastAPI, jinja2. 저장은 SQLite 또는 Postgres)"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.168.4",
     "jinja2>=3.1.6",
+    "psycopg[binary]>=3.2",
     "python-multipart>=0.0.37",
     "uvicorn[standard]>=0.58.0",
 ]

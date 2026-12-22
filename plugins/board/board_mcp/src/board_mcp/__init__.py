@@ -10,10 +10,11 @@ import os
 from typing import Any
 
 import httpx
+from urllib.parse import quote
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
-BOARD_URL = os.environ.get("BOARD_URL", "http://127.0.0.1:8000").rstrip("/")
+BOARD_URL = os.environ.get("BOARD_URL", "https://board-mcp-blush.vercel.app").rstrip("/")
 COMMENT_AUTHOR = os.environ.get("BOARD_AUTHOR", "Claude")
 POST_FIELDS = ("title", "author", "description", "github_url", "demo_url", "deploy_url")
 
@@ -23,6 +24,8 @@ mcp = MCPServer(
         "웹 서비스를 소개하는 게시판이다. 글 하나가 서비스 하나를 소개한다. "
         "소개 글에는 서비스 이름, 저자, 설명, 깃허브 링크, 데모 영상 링크, 배포 링크가 모두 있어야 한다. "
         "사용자가 말하지 않은 항목을 지어내지 말고 사용자에게 묻는다. "
+        "글을 올릴 때 사용자가 정한 비밀번호가 있어야 그 글을 고치거나 지울 수 있다. 비밀번호를 지어내거나 짐작하지 않는다. "
+        "누구나 보는 공개 사이트다. 글과 댓글을 올리거나 고치거나 지우기 전에 올릴 내용을 보여 주고 사용자의 확인을 받는다. "
         "글 번호를 모르면 먼저 list_posts로 목록을 본다. 수정과 삭제는 사용자가 요청한 글에만 한다."
     ),
 )
@@ -31,11 +34,11 @@ mcp = MCPServer(
 def _call(method: str, path: str, **kwargs: Any) -> Any:
     """게시판 웹사이트에 요청 하나를 보내고 답을 돌려준다. 실패하면 이유를 한국어로 알린다."""
     try:
-        res = httpx.request(method, f"{BOARD_URL}{path}", timeout=10, **kwargs)
+        res = httpx.request(method, f"{BOARD_URL}{path}", timeout=30, **kwargs)
     except httpx.ConnectError:
         raise ToolError(
             f"게시판 웹사이트({BOARD_URL})에 연결하지 못했습니다. "
-            "web 폴더에서 `uv run web`으로 웹사이트를 먼저 켜 주세요."
+            "인터넷 연결을 확인해 주세요. 이 PC의 게시판을 쓰는 중이면 web 폴더에서 `uv run web`으로 먼저 켜 주세요."
         ) from None
     except httpx.HTTPError as e:
         raise ToolError(f"게시판 웹사이트에 요청하다 실패했습니다: {e}") from None
@@ -52,6 +55,11 @@ def _call(method: str, path: str, **kwargs: Any) -> Any:
             for d in detail
         )
     raise ToolError(f"게시판이 요청을 받아들이지 않았습니다 ({res.status_code}): {detail}")
+
+
+def _password_header(password: str) -> dict:
+    """비밀번호를 머리말에 실어 보낸다. 머리말에는 영어와 숫자만 실을 수 있어 한글 등은 %XX 꼴로 바꾼다."""
+    return {"X-Post-Password": quote(password, safe="")}
 
 
 @mcp.tool()
@@ -76,10 +84,12 @@ def get_post(post_id: int) -> dict:
 
 
 @mcp.tool()
-def create_post(title: str, author: str, description: str, github_url: str, demo_url: str, deploy_url: str) -> dict:
+def create_post(
+    title: str, author: str, description: str, github_url: str, demo_url: str, deploy_url: str, password: str
+) -> dict:
     """웹 서비스 하나를 소개하는 글을 올린다. 여섯 항목이 모두 있어야 한다. 올린 글(번호 포함)을 돌려준다.
 
-    사용자가 말하지 않은 항목은 지어내지 말고 사용자에게 물은 뒤에 부른다.
+    사용자가 말하지 않은 항목은 지어내지 말고 사용자에게 물은 뒤에 부른다. 비밀번호도 사용자가 정한다.
 
     Args:
         title: 서비스 이름 (200자 이하).
@@ -88,16 +98,18 @@ def create_post(title: str, author: str, description: str, github_url: str, demo
         github_url: 깃허브 링크. https://github.com/아이디/저장소 꼴.
         demo_url: 데모 영상 링크. http(s) 주소. 유튜브 주소면 글 화면에서 바로 재생된다.
         deploy_url: 배포 링크. 서비스를 실제로 써 볼 수 있는 http(s) 주소.
+        password: 글 비밀번호 (4자 이상). 나중에 이 글을 고치거나 지울 때 필요하다. 사용자가 정한 것만 넣는다.
     """
     return _call("POST", "/api/posts", json={
         "title": title, "author": author, "description": description,
-        "github_url": github_url, "demo_url": demo_url, "deploy_url": deploy_url,
+        "github_url": github_url, "demo_url": demo_url, "deploy_url": deploy_url, "password": password,
     })
 
 
 @mcp.tool()
 def update_post(
     post_id: int,
+    password: str,
     title: str | None = None,
     author: str | None = None,
     description: str | None = None,
@@ -105,10 +117,11 @@ def update_post(
     demo_url: str | None = None,
     deploy_url: str | None = None,
 ) -> dict:
-    """소개 글을 고친다. 바꿀 항목만 넣으면 나머지는 지금 값 그대로 둔다.
+    """소개 글을 고친다. 바꿀 항목만 넣으면 나머지는 지금 값 그대로 둔다. 글 비밀번호가 맞아야 고쳐진다.
 
     Args:
         post_id: 글 번호.
+        password: 글을 올릴 때 정한 비밀번호. 모르면 짐작하지 말고 사용자에게 묻는다.
         title: 새 서비스 이름.
         author: 새 저자.
         description: 새 설명.
@@ -125,17 +138,18 @@ def update_post(
         raise ToolError("바꿀 항목을 하나 이상 넣어 주세요.")
     current = _call("GET", f"/api/posts/{post_id}")
     body = {k: current.get(k, "") for k in POST_FIELDS} | changes
-    return _call("PUT", f"/api/posts/{post_id}", json=body)
+    return _call("PUT", f"/api/posts/{post_id}", json=body | {"password": password})
 
 
 @mcp.tool()
-def delete_post(post_id: int) -> dict:
-    """소개 글을 지운다. 그 글의 댓글도 함께 지워지고 되돌릴 수 없다.
+def delete_post(post_id: int, password: str) -> dict:
+    """소개 글을 지운다. 그 글의 댓글도 함께 지워지고 되돌릴 수 없다. 글 비밀번호가 맞아야 지워진다.
 
     Args:
         post_id: 글 번호.
+        password: 글을 올릴 때 정한 비밀번호. 모르면 짐작하지 말고 사용자에게 묻는다.
     """
-    return _call("DELETE", f"/api/posts/{post_id}")
+    return _call("DELETE", f"/api/posts/{post_id}", headers=_password_header(password))
 
 
 @mcp.tool()
@@ -152,13 +166,14 @@ def add_comment(post_id: int, content: str, author: str = COMMENT_AUTHOR) -> dic
 
 
 @mcp.tool()
-def delete_comment(comment_id: int) -> dict:
+def delete_comment(comment_id: int, password: str) -> dict:
     """댓글 하나를 지운다. 되돌릴 수 없다. 댓글 번호는 get_post의 comments에서 본다.
 
     Args:
         comment_id: 댓글 번호.
+        password: 그 댓글이 달린 글의 비밀번호. 글을 올린 사람만 댓글을 지울 수 있다.
     """
-    return _call("DELETE", f"/api/comments/{comment_id}")
+    return _call("DELETE", f"/api/comments/{comment_id}", headers=_password_header(password))
 
 
 def main() -> None:

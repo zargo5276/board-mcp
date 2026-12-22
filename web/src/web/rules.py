@@ -1,5 +1,8 @@
 """소개 글 하나에 꼭 들어가야 하는 항목과 그 검사. 브라우저 화면과 /api 주소가 같은 규칙을 쓴다."""
 
+import hashlib
+import hmac
+import os
 import re
 from urllib.parse import parse_qs, urlparse
 
@@ -53,4 +56,45 @@ def youtube_embed(url: str) -> str | None:
             video_id = parts[1]
     if video_id and re.fullmatch(r"[\w-]{6,20}", video_id):
         return f"https://www.youtube-nocookie.com/embed/{video_id}"
+    return None
+
+
+# ---------- 글 비밀번호 ----------
+# 글을 올릴 때 정하고, 그 글을 고치거나 지울 때 다시 적는다. 비밀번호 자체는 저장하지 않고
+# 되돌릴 수 없게 바꾼 값(scrypt)만 저장한다. 그래서 잊으면 찾을 수 없다.
+
+PASSWORD_MIN, PASSWORD_MAX = 4, 100
+
+
+def password_error(password: str) -> str | None:
+    if len(password) < PASSWORD_MIN:
+        return f"비밀번호: {PASSWORD_MIN}자 이상으로 정해 주세요."
+    if len(password) > PASSWORD_MAX:
+        return f"비밀번호: {PASSWORD_MAX}자 이하로 정해 주세요."
+    return None
+
+
+def hash_password(password: str) -> str:
+    salt = os.urandom(16)
+    digest = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=2**14, r=8, p=1)
+    return f"scrypt${salt.hex()}${digest.hex()}"
+
+
+def verify_password(password: str, stored: str) -> bool:
+    try:
+        _, salt_hex, digest_hex = stored.split("$")
+        digest = hashlib.scrypt(password.encode("utf-8"), salt=bytes.fromhex(salt_hex), n=2**14, r=8, p=1)
+    except ValueError:
+        return False
+    return hmac.compare_digest(digest.hex(), digest_hex)
+
+
+def video_file(url: str) -> str | None:
+    """.mp4나 .webm으로 끝나는 https 주소면 글 화면에서 바로 틀 수 있다. 아니면 None."""
+    try:
+        u = urlparse(url)
+    except ValueError:
+        return None
+    if u.scheme == "https" and u.path.lower().endswith((".mp4", ".webm")):
+        return url
     return None

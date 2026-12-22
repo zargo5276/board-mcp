@@ -2,7 +2,10 @@
 {% block title %}{{ "소개 글 수정" if post else "서비스 소개하기" }} | 웹 서비스 소개 게시판{% endblock %}
 {% block content %}
 <h1>{{ "소개 글 수정" if post else "서비스 소개하기" }}</h1>
-<p class="lead">여섯 항목을 모두 적어야 올라갑니다.</p>
+<p class="lead">여섯 항목을 모두 적어야 올라갑니다.{% if not post %} 비밀번호는 나중에 이 글을 고치거나 지울 때 씁니다.{% endif %}</p>
+
+{% if not post %}{% include "_agent.html" %}
+<h2 class="or">직접 적어서 올리기</h2>{% endif %}
 
 {% if errors %}
 <ul class="error" role="alert">
@@ -22,11 +25,22 @@
   </label>
   <label>데모 영상 링크
     <input name="demo_url" type="url" value="{{ values.demo_url or '' }}" maxlength="500" required placeholder="https://">
-    <span class="hint">유튜브 주소면 글 화면에서 바로 재생됩니다.</span>
+    <span class="hint">유튜브 주소와 .mp4, .webm 주소는 글 화면에서 바로 재생됩니다.</span>
   </label>
   <label>설명
     <textarea name="description" rows="12" maxlength="10000" required>{{ values.description or '' }}</textarea>
   </label>
+  {% if not post %}
+  <label>비밀번호
+    <input name="password" type="password" minlength="4" maxlength="100" required autocomplete="new-password">
+    <span class="hint">4자 이상. 이 글을 고치거나 지울 때 필요합니다. 잊으면 찾을 수 없습니다.</span>
+  </label>
+  {% elif post.has_password %}
+  <label>비밀번호
+    <input name="password" type="password" maxlength="100" required autocomplete="off">
+    <span class="hint">글을 올릴 때 정한 비밀번호를 적어야 저장됩니다.</span>
+  </label>
+  {% endif %}
   <div class="actions">
     <button class="button primary" type="submit">{{ "저장" if post else "올리기" }}</button>
     <a class="button" href="{{ '/posts/' ~ post.id if post else '/' }}">취소</a>

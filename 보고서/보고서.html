@@ -5,54 +5,94 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>웹 서비스 소개 게시판 (MCP 방식) 작업 보고서</title>
 <style>
+  /* 차분한 녹색 하나, 흰 바탕, 가는 선. 글꼴은 로컬 파일이다 */
   @font-face { font-family: Pretendard; font-weight: 400; font-display: swap; src: url(fonts/Pretendard-Regular.woff2) format("woff2"); }
   @font-face { font-family: Pretendard; font-weight: 600; font-display: swap; src: url(fonts/Pretendard-SemiBold.woff2) format("woff2"); }
   @font-face { font-family: Pretendard; font-weight: 700; font-display: swap; src: url(fonts/Pretendard-Bold.woff2) format("woff2"); }
   @font-face { font-family: TermMono; src: local("Consolas"); unicode-range: U+0000-00FF, U+2000-206F; }
-  :root { --ink: #1B2233; --muted: #5F646E; --line: #D5D8DE; --layer: #F3F4F7; --soft: #F0F1F4; --term: #161C2C;
-          --web: #34479E; --plugin: #12766B; --fail: #C8323A; }
+  :root { --ink: #1B2233; --muted: #5F646E; --line: #D5D8DE; --sage: #5A6A40; --band: #A9B48C; --tint: #EEF1E6; --term: #1B2233; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #fff; color: var(--ink); font-family: Pretendard, "Malgun Gothic", sans-serif; font-size: 18px; line-height: 1.65;
          word-break: keep-all; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
-  main { max-width: 860px; margin: 0 auto; padding: 56px 24px 96px; }
-  h1 { font-size: 40px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; margin: 0 0 12px; text-wrap: balance; }
-  .meta { color: var(--muted); font-size: 16px; margin-bottom: 40px; }
-  h2 { font-size: 27px; font-weight: 700; line-height: 1.35; margin: 64px 0 20px; padding-top: 20px; border-top: 2px solid var(--ink); text-wrap: balance; }
-  h3 { font-size: 21px; font-weight: 700; line-height: 1.4; margin: 36px 0 10px; }
-  p { margin: 0 0 1em; }
-  ul, ol { margin: 0 0 1em; padding-left: 1.3em; }
+  main { max-width: 960px; margin: 0 auto; padding: 0 40px 96px; }
+
+  /* 표지 */
+  .cover { margin: 0 -40px 56px; }
+  .cover .top { padding: 56px 40px 48px; }
+  .cover .org { font-size: 15px; font-weight: 600; padding-bottom: 12px; border-bottom: 1.5px solid var(--ink); margin-bottom: 64px; }
+  h1 { font-size: 46px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; margin: 0 0 20px; max-width: 15em; text-wrap: balance; }
+  .cover .bar { width: 56px; height: 6px; background: var(--sage); margin-bottom: 16px; }
+  .cover .sub { color: var(--muted); max-width: 34em; margin: 0; }
+  .cover .bottom { background: var(--band); padding: 28px 40px 32px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .cover .bottom b { display: block; font-size: 14px; font-weight: 600; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--ink); }
+  .cover .bottom span, .cover .bottom a { font-size: 16px; color: var(--ink); overflow-wrap: anywhere; }
+
+  /* 절 제목: 큰 번호와 제목 */
+  .sec { display: grid; grid-template-columns: 80px 1fr; gap: 0 16px; align-items: baseline; margin: 80px 0 24px; padding-bottom: 14px; border-bottom: 1.5px solid var(--ink); }
+  .sec .n { font-size: 44px; font-weight: 700; color: var(--sage); line-height: 1; }
+  h2 { font-size: 27px; font-weight: 700; line-height: 1.35; margin: 0; text-wrap: balance; }
+  h3 { font-size: 20px; font-weight: 700; line-height: 1.4; margin: 44px 0 12px; padding-left: 12px; border-left: 4px solid var(--sage); }
+
+  p { margin: 0 0 1em; max-width: 44em; }
+  ul, ol { margin: 0 0 1em; padding-left: 1.3em; max-width: 44em; }
   li { margin: .5em 0; }
-  a { color: var(--web); }
-  code { font-family: TermMono, Pretendard, monospace; font-size: .92em; background: var(--soft); padding: 1px 6px; border-radius: 2px; overflow-wrap: anywhere; }
-  .summary { background: var(--layer); border-radius: 6px; padding: 24px 28px; }
-  .summary b { display: block; font-size: 20px; margin-bottom: 8px; }
-  .summary ol { margin: 0; }
-  .summary a { color: var(--ink); }
-  .wrap { overflow-x: auto; margin: 0 0 1.2em; }
+  a { color: var(--sage); }
+  code { font-family: TermMono, Pretendard, monospace; font-size: .92em; background: var(--tint); padding: 1px 6px; border-radius: 2px; overflow-wrap: anywhere; }
+
+  .summary { background: var(--tint); padding: 24px 28px; }
+  .summary b { display: block; font-size: 14px; font-weight: 600; color: var(--sage); padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--ink); }
+  .summary ol { margin: 0; max-width: none; list-style: decimal-leading-zero; padding-left: 2em; }
+  .summary li::marker { color: var(--sage); font-weight: 700; }
+  .summary a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .summary a:hover { text-decoration: underline; }
+
+  .wrap { overflow-x: auto; margin: 0 0 1.4em; }
   table { border-collapse: collapse; width: 100%; font-size: 17px; }
-  th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 2px solid var(--ink); padding: 8px 20px 8px 0; white-space: nowrap; }
+  th { text-align: left; font-size: 14px; font-weight: 600; color: var(--sage); border-bottom: 1px solid var(--ink); padding: 8px 20px 8px 0; white-space: nowrap; }
   td { border-bottom: 1px solid var(--line); padding: 12px 20px 12px 0; vertical-align: top; }
   td:first-child { font-weight: 600; white-space: nowrap; }
-  .screen { background: var(--term); color: #C9D1E3; border-radius: 4px; padding: 14px 18px; font-family: TermMono, Pretendard, monospace; font-size: 16px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 1em; }
+
+  .screen { background: var(--term); color: #D6DBE6; border-left: 6px solid var(--band); padding: 16px 20px; font-family: TermMono, Pretendard, monospace; font-size: 16px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 1em; }
   .note { color: var(--muted); font-size: 16px; }
-  figure { margin: 0 0 1.4em; }
-  figure img, figure svg { display: block; width: 100%; height: auto; border: 1.5px solid var(--line); border-radius: 6px; }
-  figure svg { border: 0; }
-  figcaption { margin-top: 8px; color: var(--muted); font-size: 16px; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .quote { margin: 0 0 1em; padding: 12px 18px; background: var(--layer); border-radius: 4px; font-size: 17px; white-space: pre-line; }
-  .quote span { display: block; margin-bottom: 4px; color: var(--muted); font-size: 15px; font-weight: 600; white-space: normal; }
-  footer { margin-top: 72px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+  .quote { margin: 0 0 1.4em; padding: 16px 20px; background: var(--tint); border-left: 6px solid var(--band); font-size: 17px; white-space: pre-line; }
+  .quote span { display: block; margin-bottom: 6px; color: var(--sage); font-size: 14px; font-weight: 600; white-space: normal; }
+
+  figure { margin: 0 0 1.8em; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--ink); color: var(--muted); font-size: 16px; }
+  figcaption b { color: var(--sage); font-weight: 700; margin-right: 8px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
   svg text { font-family: Pretendard, "Malgun Gothic", sans-serif; }
-  @media (max-width: 560px) { body { font-size: 17px; } h1 { font-size: 30px; } h2 { font-size: 23px; } main { padding: 32px 18px 72px; } td:first-child { white-space: normal; } .pair { grid-template-columns: 1fr; } }
-  @media print { h2 { break-after: avoid; } figure, table { break-inside: avoid; } }
+
+  footer { margin-top: 80px; padding-top: 14px; border-top: 1.5px solid var(--ink); color: var(--muted); font-size: 15px; }
+  @media (max-width: 640px) {
+    body { font-size: 17px; } main { padding: 0 20px 72px; }
+    .cover { margin: 0 -20px 40px; } .cover .top { padding: 36px 20px 32px; } .cover .org { margin-bottom: 36px; }
+    .cover .bottom { grid-template-columns: 1fr; gap: 16px; padding: 24px 20px; }
+    h1 { font-size: 31px; } h2 { font-size: 22px; }
+    .sec { grid-template-columns: 52px 1fr; margin-top: 56px; } .sec .n { font-size: 30px; }
+    td:first-child { white-space: normal; } .pair { grid-template-columns: 1fr; }
+  }
+  @media print { .sec { break-after: avoid; } figure, table, .screen { break-inside: avoid; } .cover .bottom, .summary, .quote, .screen { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
 </head>
 <body>
 <main>
 
-<h1>웹 서비스 소개 게시판을 만들고, Claude Code가 쓸 수 있게 플러그인으로 배포했다</h1>
-<div class="meta">작업 보고서. 2026-12-22 하루 동안 한 일이다. 저장소 <a href="https://github.com/zargo5276/board-mcp">github.com/zargo5276/board-mcp</a> (공개). 화면 속 글과 링크는 예시 값이다.</div>
+<header class="cover">
+  <div class="top">
+    <div class="org">웹 서비스 소개 게시판 (MCP 방식)</div>
+    <h1>게시판을 만들고, Claude Code가 쓸 수 있게 플러그인으로 배포했다</h1>
+    <div class="bar"></div>
+    <p class="sub">웹 서비스를 소개하는 게시판과 MCP 서버, 사용법 스킬을 만들고 실제로 써 본 기록이다. 화면 속 글과 링크는 예시 값이다.</p>
+  </div>
+  <div class="bottom">
+    <div><b>문서</b><span>작업 보고서</span></div>
+    <div><b>날짜</b><span>2026-12-22</span></div>
+    <div><b>저장소 (공개)</b><a href="https://github.com/zargo5276/board-mcp">github.com/zargo5276/board-mcp</a></div>
+  </div>
+</header>
 
 <div class="summary">
   <b>요약</b>
@@ -68,7 +108,7 @@
   </ol>
 </div>
 
-<h2 id="s1">1. 게시판 하나에 사람과 AI가 각자의 문으로 들어간다</h2>
+<div class="sec" id="s1"><div class="n">01</div><h2>게시판 하나에 사람과 AI가 각자의 문으로 들어간다</h2></div>
 <p>만든 것은 웹 서비스를 소개하는 게시판이다. 글 하나가 서비스 하나를 소개한다. 사람은 브라우저로 글을 쓰고 읽는다. AI(Claude Code)는 브라우저를 쓰지 않고, 게시판에 딸린 작은 프로그램(MCP 서버)을 통해 같은 글을 쓰고 읽는다. 두 길은 같은 게시판, 같은 저장 파일로 모인다.</p>
 
 <figure>
@@ -87,14 +127,14 @@
   <!-- 플러그인 -->
   <rect x="250" y="140" width="250" height="190" rx="12" fill="#F3F4F7"/>
   <text x="270" y="170" font-size="17" font-weight="700" fill="#1B2233">board 플러그인</text>
-  <rect x="270" y="186" width="210" height="52" rx="6" fill="#fff" stroke="#12766B" stroke-width="2"/>
+  <rect x="270" y="186" width="210" height="52" rx="6" fill="#fff" stroke="#5A6A40" stroke-width="2"/>
   <text x="375" y="208" text-anchor="middle" font-size="16" font-weight="600" fill="#1B2233">스킬 board-guide</text>
   <text x="375" y="228" text-anchor="middle" font-size="14" fill="#5F646E">게시판 사용법</text>
-  <rect x="270" y="254" width="210" height="58" rx="6" fill="#12766B"/>
+  <rect x="270" y="254" width="210" height="58" rx="6" fill="#1B2233"/>
   <text x="375" y="279" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">MCP 서버 board_mcp</text>
   <text x="375" y="300" text-anchor="middle" font-size="14" fill="#fff">기능 7개</text>
   <!-- 웹사이트 -->
-  <rect x="570" y="90" width="220" height="80" rx="6" fill="#34479E"/>
+  <rect x="570" y="90" width="220" height="80" rx="6" fill="#5A6A40"/>
   <text x="680" y="124" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">게시판 웹사이트 web</text>
   <text x="680" y="148" text-anchor="middle" font-size="15" fill="#fff">127.0.0.1:8000</text>
   <!-- 저장 파일 -->
@@ -115,7 +155,7 @@
   <path d="M695 170V248" fill="none" stroke="#1B2233" stroke-width="2" marker-end="url(#ah)"/>
   <text x="705" y="215" font-size="15" fill="#1B2233">글을 저장한다</text>
 </svg>
-<figcaption>직접 그린 구조도. 남색은 게시판 웹사이트, 청록은 플러그인에 든 프로그램이다.</figcaption>
+<figcaption>직접 그린 구조도. 녹색 면이 게시판 웹사이트, 짙은 면이 플러그인에 든 MCP 서버다.</figcaption>
 </figure>
 
 <div class="wrap"><table>
@@ -129,7 +169,7 @@
 
 <p>MCP 서버는 저장 파일을 직접 열지 않고 게시판 웹사이트에 요청을 보낸다. 글을 검사하고 저장하는 규칙을 웹사이트 한 곳에만 두려는 선택이다. 그 대가로 웹사이트가 꺼져 있으면 MCP 서버도 일을 하지 못한다.</p>
 
-<h2 id="s2">2. 강사님의 메모를 따라 네 번에 걸쳐 바뀌었다</h2>
+<div class="sec" id="s2"><div class="n">02</div><h2>강사님의 메모를 따라 네 번에 걸쳐 바뀌었다</h2></div>
 <div class="quote"><span>수업에서 받아 적은 메모 (마지막 판)</span>일반적인 게시판 서비스를 만든다
 1. mcp 버전으로 만들기 uv
 - 플랫폼 기능 추가 및
@@ -153,7 +193,7 @@
 
 <p>깃허브에는 기록이 두 번 올라가 있다. 첫 기록 <code>ba83532</code>가 첫째 판이고, 둘째 기록 <code>3e9fe31</code>에 셋째와 넷째의 변화가 함께 들어 있다.</p>
 
-<h2 id="s3">3. 쓰인 기술은 웹사이트 쪽 넷, AI 쪽 넷이다</h2>
+<div class="sec" id="s3"><div class="n">03</div><h2>쓰인 기술은 웹사이트 쪽 넷, AI 쪽 넷이다</h2></div>
 <h3>웹사이트를 만드는 데 쓴 것</h3>
 <div class="wrap"><table>
   <tr><th>이름</th><th>무엇인가</th><th>여기서 하는 일</th></tr>
@@ -173,7 +213,7 @@
 </table></div>
 <p class="note">그 밖에 MCP 서버가 웹사이트에 요청을 보낼 때 httpx 0.29.0을, 웹사이트를 실제로 띄우는 데 uvicorn 0.58.0을 쓴다. 글꼴은 Pretendard(SIL OFL 1.1)다. 버전은 설치할 때 화면에 나온 값이다.</p>
 
-<h2 id="s4">4. 소개 글은 여섯 항목이 모두 있어야 올라간다</h2>
+<div class="sec" id="s4"><div class="n">04</div><h2>소개 글은 여섯 항목이 모두 있어야 올라간다</h2></div>
 <div class="wrap"><table>
   <tr><th>항목</th><th>조건</th></tr>
   <tr><td>서비스 이름</td><td>200자 이하</td></tr>
@@ -211,7 +251,7 @@
 </table></div>
 <p class="note">플러그인으로 설치하면 Claude Code 안에서 기능의 이름이 <code>mcp__plugin_board_board__list_posts</code>처럼 길어진다. 어느 플러그인의 어느 서버에서 온 기능인지 이름에 붙기 때문이다.</p>
 
-<h2 id="s5">5. Claude Code에 말하면 다섯 걸음을 거쳐 글이 올라간다</h2>
+<div class="sec" id="s5"><div class="n">05</div><h2>Claude Code에 말하면 다섯 걸음을 거쳐 글이 올라간다</h2></div>
 <ol>
   <li>사용자가 Claude Code에 "게시판에 내 서비스 올려 줘"라고 말한다.</li>
   <li>Claude가 스킬 <code>board-guide</code>를 읽고 여섯 항목 가운데 빠진 것을 찾는다. 빠진 것이 있으면 지어내지 않고 사용자에게 한 번에 모아 묻는다.</li>
@@ -221,22 +261,22 @@
 </ol>
 <p>이 다섯 걸음을 실제로 해 본 화면과 Claude의 답은 6절에 있다.</p>
 
-<h2 id="s6">6. 브라우저와 Claude Code로 실제로 써 보았고 화면 15장을 남겼다</h2>
+<div class="sec" id="s6"><div class="n">06</div><h2>브라우저와 Claude Code로 실제로 써 보았고 화면 15장을 남겼다</h2></div>
 <p>시험은 평소 쓰는 게시판을 건드리지 않도록, 빈 저장 파일로 따로 켠 게시판(<code>127.0.0.1:8010</code>)에서 했다. 사람이 하는 일은 Edge 브라우저를 프로그램으로 띄워 실제로 칸을 채우고 버튼을 눌렀다. 브라우저를 조종하는 데는 Playwright라는 도구를 썼고, 시험 순서는 <code>tests/e2e_browser.py</code>에 적혀 있다. 걸음마다 기대한 화면이 아니면 그 자리에서 멈추게 했고, 끝까지 통과했다. Claude Code가 하는 일은 깃허브에서 설치한 플러그인을 켠 Claude Code를 따로 띄워 말로 시켰다.</p>
 <p class="note">아래 그림은 2026-12-22에 그 시험이 찍은 화면 그대로다. 글 속의 서비스, 저자, 링크는 시험용 예시 값이다.</p>
 
 <h3>사람이 브라우저로 글을 올리고 고치는 열 걸음</h3>
 
-<figure><img src="img/t01_빈_목록.png" alt="글이 없는 목록 화면"><figcaption>걸음 1. 처음 연 게시판. 글이 없다는 안내가 보인다.</figcaption></figure>
-<figure><img src="img/t02_글쓰기_빈칸.png" alt="서비스 소개하기 화면"><figcaption>걸음 2. "서비스 소개하기"를 누른 화면. 여섯 칸이 비어 있다.</figcaption></figure>
-<figure><img src="img/t03_브라우저가_막음.png" alt="링크를 비우고 올리기를 누른 화면"><figcaption>걸음 3. 서비스 이름, 저자, 설명만 적고 "올리기"를 눌렀다. 브라우저가 보내지 않고 배포 링크 칸에 "이 입력란을 작성하세요."를 띄웠다. 이 말풍선은 그림에 찍히지 않아 시험이 글자로 읽어 확인했다. 주소는 그대로 글쓰기 화면이다.</figcaption></figure>
-<figure><img src="img/t04_웹사이트가_거절.png" alt="웹사이트가 돌려준 거절 화면"><figcaption>걸음 4. 브라우저의 검사를 일부러 끄고, 깃허브 칸에 깃허브가 아닌 주소를 넣어 보냈다. 웹사이트가 받지 않고 걸린 항목 세 개를 알려 줬다. 적어 둔 내용은 지워지지 않았다.</figcaption></figure>
-<figure><img src="img/t05_여섯_항목_채움.png" alt="여섯 항목을 채운 화면"><figcaption>걸음 5. 여섯 항목을 모두 채웠다.</figcaption></figure>
-<figure><img src="img/t06_올린_글.png" alt="올린 글 화면"><figcaption>걸음 6. "올리기"를 누르자 1번 글이 만들어졌다. 링크 세 개가 위에 모여 있고, 데모 영상이 유튜브 주소라서 그 자리에 영상 칸이 생겼다.</figcaption></figure>
-<figure><img src="img/t07_목록에_한_개.png" alt="글이 하나 있는 목록"><figcaption>걸음 7. 목록에 방금 올린 서비스가 설명 앞부분, 링크 세 개와 함께 보인다.</figcaption></figure>
-<figure><img src="img/t08_수정_화면.png" alt="수정 화면"><figcaption>걸음 8. "수정"을 누른 화면. 지금 값이 칸에 채워져 있고, 배포 링크만 다른 주소로 바꿨다.</figcaption></figure>
-<figure><img src="img/t09_수정한_글.png" alt="수정한 뒤의 글 화면"><figcaption>걸음 9. "저장"을 누른 뒤. 배포 링크가 바뀌었고 등록 시각 옆에 수정 시각이 붙었다.</figcaption></figure>
-<figure><img src="img/t10_댓글_달림.png" alt="댓글이 달린 화면"><figcaption>걸음 10. 댓글을 달았다. 이어서 댓글의 "삭제"를 누르자 "이 댓글을 지울까요?"라고 물었고, 확인하자 댓글 수가 0이 됐다. 없는 글 주소(<code>/posts/999</code>)는 404로 답했다.</figcaption></figure>
+<figure><img src="img/t01_빈_목록.png" alt="글이 없는 목록 화면"><figcaption><b>01</b>처음 연 게시판. 글이 없다는 안내가 보인다.</figcaption></figure>
+<figure><img src="img/t02_글쓰기_빈칸.png" alt="서비스 소개하기 화면"><figcaption><b>02</b>"서비스 소개하기"를 누른 화면. 여섯 칸이 비어 있다.</figcaption></figure>
+<figure><img src="img/t03_브라우저가_막음.png" alt="링크를 비우고 올리기를 누른 화면"><figcaption><b>03</b>서비스 이름, 저자, 설명만 적고 "올리기"를 눌렀다. 브라우저가 보내지 않고 배포 링크 칸에 "이 입력란을 작성하세요."를 띄웠다. 이 말풍선은 그림에 찍히지 않아 시험이 글자로 읽어 확인했다. 주소는 그대로 글쓰기 화면이다.</figcaption></figure>
+<figure><img src="img/t04_웹사이트가_거절.png" alt="웹사이트가 돌려준 거절 화면"><figcaption><b>04</b>브라우저의 검사를 일부러 끄고, 깃허브 칸에 깃허브가 아닌 주소를 넣어 보냈다. 웹사이트가 받지 않고 걸린 항목 세 개를 알려 줬다. 적어 둔 내용은 지워지지 않았다.</figcaption></figure>
+<figure><img src="img/t05_여섯_항목_채움.png" alt="여섯 항목을 채운 화면"><figcaption><b>05</b>여섯 항목을 모두 채웠다.</figcaption></figure>
+<figure><img src="img/t06_올린_글.png" alt="올린 글 화면"><figcaption><b>06</b>"올리기"를 누르자 1번 글이 만들어졌다. 링크 세 개가 위에 모여 있고, 데모 영상이 유튜브 주소라서 그 자리에 영상 칸이 생겼다.</figcaption></figure>
+<figure><img src="img/t07_목록에_한_개.png" alt="글이 하나 있는 목록"><figcaption><b>07</b>목록에 방금 올린 서비스가 설명 앞부분, 링크 세 개와 함께 보인다.</figcaption></figure>
+<figure><img src="img/t08_수정_화면.png" alt="수정 화면"><figcaption><b>08</b>"수정"을 누른 화면. 지금 값이 칸에 채워져 있고, 배포 링크만 다른 주소로 바꿨다.</figcaption></figure>
+<figure><img src="img/t09_수정한_글.png" alt="수정한 뒤의 글 화면"><figcaption><b>09</b>"저장"을 누른 뒤. 배포 링크가 바뀌었고 등록 시각 옆에 수정 시각이 붙었다.</figcaption></figure>
+<figure><img src="img/t10_댓글_달림.png" alt="댓글이 달린 화면"><figcaption><b>10</b>댓글을 달았다. 이어서 댓글의 "삭제"를 누르자 "이 댓글을 지울까요?"라고 물었고, 확인하자 댓글 수가 0이 됐다. 없는 글 주소(<code>/posts/999</code>)는 404로 답했다.</figcaption></figure>
 
 <h3>Claude Code에 말로 시킨 세 가지</h3>
 <p>첫째, 항목을 두 개만 주고 올려 달라고 했다. Claude는 올리지 않고 빠진 것을 물었다.</p>
@@ -265,15 +305,15 @@
 <p class="note">Claude의 답은 실제 출력에서 옮겼고, 길어서 줄인 곳은 "(줄임)"으로 표시했다. 답 끝에 붙은, 이 일과 관계없는 한 문단은 뺐다. 나머지 출력은 <code>보고서/시험/</code> 폴더에 있다. 그 파일들에서도 같은 문단과 PC의 폴더 경로는 뺐다.</p>
 
 <p>브라우저로 돌아가 보면 Claude Code가 올린 글과 댓글이 그대로 보인다.</p>
-<figure><img src="img/t11_Claude가_올린_뒤_목록.png" alt="Claude Code가 글을 올린 뒤의 목록"><figcaption>걸음 11. Claude Code가 올린 "날씨알림 (예시)"가 목록 맨 위에 생겼다. 아래는 사람이 올린 1번 글이다.</figcaption></figure>
-<figure><img src="img/t12_Claude가_올린_글과_댓글.png" alt="Claude Code가 올린 글과 댓글"><figcaption>걸음 12. 2번 글 화면. 여섯 항목이 말한 그대로 들어갔고, 작성자가 Claude인 댓글이 달려 있다. 데모 영상이 유튜브 주소가 아니라서 영상 칸은 생기지 않았다.</figcaption></figure>
+<figure><img src="img/t11_Claude가_올린_뒤_목록.png" alt="Claude Code가 글을 올린 뒤의 목록"><figcaption><b>11</b>Claude Code가 올린 "날씨알림 (예시)"가 목록 맨 위에 생겼다. 아래는 사람이 올린 1번 글이다.</figcaption></figure>
+<figure><img src="img/t12_Claude가_올린_글과_댓글.png" alt="Claude Code가 올린 글과 댓글"><figcaption><b>12</b>2번 글 화면. 여섯 항목이 말한 그대로 들어갔고, 작성자가 Claude인 댓글이 달려 있다. 데모 영상이 유튜브 주소가 아니라서 영상 칸은 생기지 않았다.</figcaption></figure>
 
 <h3>휴대폰 폭과 글 지우기</h3>
 <div class="pair">
-  <figure><img src="img/t13_휴대폰_폭_목록.png" alt="휴대폰 폭의 목록"><figcaption>걸음 13. 폭 390의 목록.</figcaption></figure>
-  <figure><img src="img/t14_휴대폰_폭_글.png" alt="휴대폰 폭의 글 화면"><figcaption>걸음 14. 폭 390의 글 화면. 링크가 칸 밖으로 넘치지 않고 줄이 바뀐다.</figcaption></figure>
+  <figure><img src="img/t13_휴대폰_폭_목록.png" alt="휴대폰 폭의 목록"><figcaption><b>13</b>폭 390의 목록.</figcaption></figure>
+  <figure><img src="img/t14_휴대폰_폭_글.png" alt="휴대폰 폭의 글 화면"><figcaption><b>14</b>폭 390의 글 화면. 링크가 칸 밖으로 넘치지 않고 줄이 바뀐다.</figcaption></figure>
 </div>
-<figure><img src="img/t15_글을_지운_뒤_목록.png" alt="글을 지운 뒤의 목록"><figcaption>걸음 15. 1번 글의 "삭제"를 누르자 "이 소개 글을 지울까요? 댓글도 함께 지워집니다."라고 물었고, 확인하자 목록에 2번 글만 남았다.</figcaption></figure>
+<figure><img src="img/t15_글을_지운_뒤_목록.png" alt="글을 지운 뒤의 목록"><figcaption><b>15</b>1번 글의 "삭제"를 누르자 "이 소개 글을 지울까요? 댓글도 함께 지워집니다."라고 물었고, 확인하자 목록에 2번 글만 남았다.</figcaption></figure>
 
 <h3>플러그인과 MCP 서버의 상태</h3>
 <div class="screen">$ claude plugin validate .
@@ -337,7 +377,7 @@ plugin:board:board: uv run --directory (설치된 플러그인 폴더)/board_mcp
 <p>앞서 만들면서 고친 것이 하나 있다. 첫째 판에서 Claude가 작성자를 빈 값으로 보내 한 번 거절당했다. 기능 설명의 "비워 둔다"는 말을 "넣지 않는다"로 바꾸고, 빈 값이 오면 기본 이름을 쓰게 했다. 위 셋째 시험이 그 결과다.</p>
 <p class="note">확인하지 못한 것: 브라우저는 Edge 하나로만 시험했다. 다른 PC에 설치해 보지 않았고, 맥과 리눅스에서는 돌려 보지 않았다. 유튜브 영상은 칸이 그려지는 것까지만 보았고 재생 버튼은 누르지 않았다. Claude Code 시험은 가장 가벼운 모델(Haiku)로 했다.</p>
 
-<h2 id="s7">7. 다른 사람은 명령 두 줄로 설치한다</h2>
+<div class="sec" id="s7"><div class="n">07</div><h2>다른 사람은 명령 두 줄로 설치한다</h2></div>
 <p>준비물은 Claude Code와 uv다. Claude Code 안에서 아래 두 줄을 입력한다.</p>
 <div class="screen">/plugin marketplace add zargo5276/board-mcp
 /plugin install board@board-mcp</div>
@@ -347,7 +387,7 @@ cd board-mcp/web
 uv run web</div>
 <p>브라우저에서 <code>http://127.0.0.1:8000</code>을 열고, Claude Code를 다시 시작한 뒤 <code>/mcp</code>에서 <code>board</code>가 연결됐는지 본다.</p>
 
-<h2 id="s8">8. 게시판이 이 PC에서만 열리는 것이 가장 큰 한계다</h2>
+<div class="sec" id="s8"><div class="n">08</div><h2>게시판이 이 PC에서만 열리는 것이 가장 큰 한계다</h2></div>
 <ul>
   <li><b>게시판이 인터넷에 올라가 있지 않다.</b> 플러그인을 설치한 사람은 자기 PC에서 게시판을 따로 켜야 하고, 그 게시판의 글은 그 사람만 본다. 여러 사람이 같은 게시판에 서비스를 소개하려면 게시판을 인터넷에 올리고 플러그인이 그 주소를 보게 해야 한다. 주소는 환경 변수 <code>BOARD_URL</code>로 바꿀 수 있게 해 두었다.</li>
   <li><b>로그인이 없다.</b> 누구나 남의 글을 고치고 지울 수 있다. 인터넷에 올리기 전에 풀어야 한다.</li>
